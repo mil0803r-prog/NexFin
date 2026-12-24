@@ -10,7 +10,7 @@ export default function Accounts() {
   return (
     <>
       <Card className="hero"><small>Saldo total consolidado</small><p className="big"><Amount value={cash(d)} /></p><button onClick={() => setEdit('new')}>+ Nueva cuenta</button></Card>
-      <div className="grid2">
+      <div className="grid2 wide">
         {d.accounts.map((a) => (
           <Card key={a.id} title={a.name} action={<span className="tag">{a.type}</span>}>
             <p className="big">{money(balance(d, a.id))}</p>
@@ -22,7 +22,7 @@ export default function Accounts() {
           </Card>
         ))}
       </div>
-      <p className="muted">Para mover dinero entre cuentas usa + → Transferencia.</p>
+      <p className="muted wide">Para mover dinero entre cuentas usa + → Transferencia.</p>
       {edit && (
         <Sheet title={item ? 'Editar cuenta' : 'Nueva cuenta'} onClose={() => setEdit(undefined)}
           fields={[

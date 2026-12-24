@@ -26,11 +26,12 @@ export default function App() {
   const [page, setPage] = useState<Page>(fromHash);
   const [adding, setAdding] = useState(false);
   const [msg, setMsg] = useState('');
+  const [more, setMore] = useState(false);
   const set = useCallback((fn: (d: Data) => Data) => setData(fn), []);
   const toast = useCallback((m: string) => setMsg(m), []);
 
   useEffect(() => { try { save(d); } catch { setMsg('No se pudo guardar: almacenamiento lleno.'); } }, [d]);
-  useEffect(() => { const on = () => { setPage(fromHash()); scrollTo(0, 0); }; addEventListener('hashchange', on); return () => removeEventListener('hashchange', on); }, []);
+  useEffect(() => { const on = () => { setPage(fromHash()); setMore(false); scrollTo(0, 0); }; addEventListener('hashchange', on); return () => removeEventListener('hashchange', on); }, []);
   useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(''), 3000); return () => clearTimeout(t); }, [msg]);
   // Sincroniza cambios hechos en otra pestaña.
   useEffect(() => { const on = () => setData(load()); addEventListener('storage', on); return () => removeEventListener('storage', on); }, []);
@@ -38,11 +39,15 @@ export default function App() {
   const View = PAGES[page][2];
   return (
     <Ctx.Provider value={{ d, set, toast }}>
-      <nav>
+      {more && <div className="scrim" onClick={() => setMore(false)} />}
+      <nav className={more ? 'open' : ''}>
         <strong>Finanzas Mil <em>pro</em></strong>
-        {Object.entries(PAGES).map(([key, [icon, label]]) => (
-          <a key={key} href={`#${key}`} aria-current={page === key ? 'page' : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg>{label}</a>
+        {Object.entries(PAGES).map(([key, [icon, label]], i) => (
+          <a key={key} href={`#${key}`} className={i >= 4 ? 'extra' : undefined} onClick={() => setMore(false)} aria-current={page === key ? 'page' : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg>{label}</a>
         ))}
+        <button className="more" aria-expanded={more} aria-current={Object.keys(PAGES).indexOf(page) >= 4 ? 'page' : undefined} onClick={() => setMore(!more)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" /></svg>Más
+        </button>
       </nav>
       <main key={page}><h1>{PAGES[page][1]}</h1><View /></main>
       <button className="fab" aria-label="Nuevo movimiento" onClick={() => setAdding(true)}>+</button>

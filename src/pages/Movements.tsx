@@ -37,7 +37,7 @@ export function MovementList({ items }: { items: Movement[] }) {
   const [editing, setEditing] = useState<Movement>();
   if (!items.length) return <Empty>Sin movimientos. Toca + para registrar el primero.</Empty>;
   return (
-    <ul className="list">
+    <ul className="list mov">
       {items.map((m, i) => {
         const cat = d.categories.find((c) => c.id === m.categoryId);
         const acc = d.accounts.find((a) => a.id === m.accountId)?.name ?? '';
@@ -48,8 +48,10 @@ export function MovementList({ items }: { items: Movement[] }) {
             <span className="ico">{m.type === 'transfer' ? '🔁' : locked ? '📈' : cat?.icon ?? '💸'}</span>
             <div><b>{m.note || cat?.name || LABEL[m.type]}</b><small>{m.date} · {LABEL[m.type]} · {acc}</small></div>
             <strong className={plus ? 'up' : m.type === 'transfer' ? '' : 'down'}>{plus ? '+' : m.type === 'transfer' ? '' : '-'}{money(m.amount)}</strong>
+            <span className="actions">
             {!locked && <button className="icon" aria-label="Editar" onClick={() => setEditing(m)}>✏️</button>}
             {!locked && <button className="icon" aria-label="Eliminar" onClick={() => confirm('¿Eliminar este movimiento?') && set((s) => ({ ...s, movements: s.movements.filter((x) => x.id !== m.id) }))}>🗑️</button>}
+            </span>
           </li>
         );
       })}
@@ -67,7 +69,7 @@ export default function Movements() {
     .sort((a, b) => b.date.localeCompare(a.date));
   return (
     <Card>
-      <div className="row">
+      <div className="row filters">
         <input placeholder="Buscar…" value={q} onChange={(e) => setQ(e.target.value)} />
         <select value={type} onChange={(e) => setType(e.target.value)}><option value="">Todos</option>{Object.entries(LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
         <input type="month" aria-label="Mes" value={month} onChange={(e) => setMonth(e.target.value)} />

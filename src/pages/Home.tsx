@@ -46,7 +46,7 @@ export default function Home() {
         </div>
         <Line points={trend} />
       </Card>
-      <form className="row card" onSubmit={submit}>
+      <form className="row card wide" onSubmit={submit}>
         <input aria-label="Anotar" placeholder="Gasté 15 en taxi…" value={text} onChange={(e) => setText(e.target.value)} />
         <button type="button" className="ghost" aria-label="Dictar" onClick={() => listen(setText, toast)}><span className="emoji">🎙️</span></button>
         <button type="submit">Anotar</button>
@@ -61,11 +61,11 @@ export default function Home() {
           ))}
         </div>
       </Card>
-      <div className="grid2">
+      <div className="stack">
         <Card title="Hoy"><p className="up">+{money(sumType(todays, 'income'))}</p><p className="down">-{money(sumType(todays, 'expense'))}</p></Card>
         <Card title="Este mes"><p className="up">+{money(sumType(monthly, 'income'))}</p><p className="down">-{money(sumType(monthly, 'expense'))}</p></Card>
       </div>
-      <Card title="Actividad reciente" action={<a href="#movimientos">Ver todo</a>}>
+      <Card className="wide" title="Actividad reciente" action={<a href="#movimientos">Ver todo</a>}>
         <MovementList items={[...d.movements].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6)} />
       </Card>
       {q && (

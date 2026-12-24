@@ -61,12 +61,12 @@ export function Stats() {
   const six = Array.from({ length: 6 }, (_, i) => sumType(inMonth(d, addMonths(`${month}-01`, i - 5).slice(0, 7)), 'expense'));
   return (
     <>
-      <Card>{nav}
+      <Card className="wide">{nav}
         <div className="stats"><span>Ingresos<b className="up">{money(income)}</b></span><span>Gastos<b className="down">{money(expense)}</b></span><span>Balance<b>{money(income - expense)}</b></span><span>Ahorro<b>{rate}%</b></span></div>
       </Card>
       <Card title="Gastos por categoría"><Donut items={cats} /></Card>
       <Card title="Gastos · últimos 6 meses"><Line points={six} /><p className="muted">{six.map((v) => money(v)).join(' · ')}</p></Card>
-      <Card title="Informe mensual" action={<button className="ghost" onClick={() => print()}>Imprimir / PDF</button>}>
+      <Card className="wide" title="Informe mensual" action={<button className="ghost" onClick={() => print()}>Imprimir / PDF</button>}>
         <p>{cats.length ? `Tu mayor gasto fue ${cats[0].label} (${money(cats[0].value)}).` : 'Aún no hay gastos este mes.'} {before > 0 && `Gastaste ${Math.abs(Math.round(((expense - before) / before) * 100))}% ${expense > before ? 'más' : 'menos'} que el mes anterior.`}</p>
         <p>{income === 0 ? 'Registra tus ingresos para calcular tu tasa de ahorro.' : rate >= 20 ? 'Buen ritmo de ahorro: considera invertir una parte.' : 'Intenta ahorrar al menos el 20% de tus ingresos.'}</p>
       </Card>
