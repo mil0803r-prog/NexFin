@@ -167,7 +167,7 @@ h1{font-size:18px;font-weight:700;letter-spacing:-.02em}
 .big{font-weight:700!important;letter-spacing:-.04em;font-size:clamp(23px,7.4vw,38px)}.card .big{font-size:clamp(20px,5.4vw,26px)}
 .big small{font-family:'Plus Jakarta Sans Variable',sans-serif;letter-spacing:0}
 .brand span{display:block;font-size:19px;font-weight:800;letter-spacing:-.05em;line-height:1.1}.brand small{font-size:10.5px;letter-spacing:.02em}
-.brand img,.mark img{display:block;filter:drop-shadow(0 6px 10px #ea580c45)}
+.brand img,.mark img{display:block}
 .top .grow{min-width:0}
 @media(max-width:359px){.mark{display:none}}
 @media(min-width:1000px){h1{font-size:24px}.top{gap:12px}}
