@@ -27,11 +27,8 @@ const Line = ({ name }: { name: IconKey }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[name]} /></svg>
 );
 
-// [icono, izquierda %, arriba %, tamaño px, duración s]
-const FLOATING: [IconKey, number, number, number, number][] = [
-  ['wallet', 6, 8, 46, 9], ['coins', 84, 6, 52, 11], ['pig', 44, 3, 40, 10], ['trend', 93, 40, 42, 8], ['target', 3, 46, 38, 12],
-  ['card', 12, 86, 50, 10], ['pie', 50, 91, 42, 9], ['calendar', 88, 82, 40, 11],
-];
+// [icono, izquierda %, arriba %, duración s]. Pocos y en los bordes, para no saturar.
+const FLOATING: [IconKey, number, number, number][] = [['wallet', 7, 9, 11], ['coins', 83, 13, 13], ['target', 5, 62, 14], ['trend', 86, 58, 12]];
 
 const TABS = [
   { id: 'ingresos', label: 'Ingresos', icon: 'coins' },
@@ -63,7 +60,7 @@ function Demo({ tab }: { tab: Tab }) {
     <>
       <span>Ingresos del mes</span>
       <strong><Count to={3200} prefix="S/ " /></strong>
-      <svg viewBox="0 0 300 130">{[44, 62, 54, 80, 98, 122].map((h, i) => <rect key={i} x={6 + i * 50} y={128 - h} width="34" height={h} rx="9" style={{ animationDelay: `${i * 0.08}s` }} />)}</svg>
+      <svg viewBox="0 0 300 130" preserveAspectRatio="xMidYMax meet">{[44, 62, 54, 80, 98, 122].map((h, i) => <rect key={i} x={6 + i * 50} y={128 - h} width="34" height={h} rx="9" style={{ animationDelay: `${i * 0.08}s` }} />)}</svg>
     </>
   );
   if (tab === 'metas') return (
@@ -118,31 +115,35 @@ export default function Welcome({ onStart, error }: { onStart: () => void; error
   return (
     <main className="welcome" onPointerDown={press} onPointerMove={move}>
       <div className="w-bg" aria-hidden="true">
-        <i /><i /><i />
-        {FLOATING.map(([name, x, y, size, time], i) => (
-          <span key={name} style={{ left: `${x}%`, top: `${y}%`, width: size * 1.25, height: size * 1.25, animationDuration: `${time}s`, animationDelay: `${-i * 1.3}s`, ['--depth' as string]: (i % 3) + 1 }}><Line name={name} /></span>
+        {FLOATING.map(([name, x, y, time], i) => (
+          <span key={name} style={{ left: `${x}%`, top: `${y}%`, animationDuration: `${time}s`, animationDelay: `${-i * 2}s`, ['--depth' as string]: (i % 2) + 1 }}><Line name={name} /></span>
         ))}
       </div>
 
-      <section className="w-text">
-        <div className="w-brand"><img src="./logo.svg" alt="" />NexFin</div>
-        <h1>Este es el lugar correcto para <em>mejorar tus finanzas</em></h1>
-        <p>Anota lo que ganas y gastas, ahorra para tus metas y sigue tus inversiones.</p>
-        <button className="w-google" disabled={going} onClick={() => { setGoing(true); onStart(); }}>
-          {going ? <span className="w-spin" /> : <GoogleIcon />}{going ? 'Abriendo Google…' : 'Empezar con Google'}
-        </button>
-        {error && <p role="alert">No se pudo iniciar sesión: {error}</p>}
-        <small>Gratis. Cada cuenta ve solo sus datos.</small>
-      </section>
+      <div className="w-main">
+        <header>
+          <div className="w-brand"><img src="./logo.svg" alt="" />NexFin</div>
+          <h1>Este es el lugar correcto para <em>mejorar tus finanzas</em></h1>
+          <p>Controla tus gastos, cumple tus metas e invierte mejor.</p>
+        </header>
 
-      <section className="w-art">
-        <div className="w-tabs" role="group" aria-label="Ver ejemplo">
-          {TABS.map((t) => (
-            <button key={t.id} aria-pressed={tab === t.id} onClick={() => { setTab(t.id); setAuto(false); }}><Line name={t.icon} />{t.label}</button>
-          ))}
-        </div>
-        <div className="w-card" key={tab}><Demo tab={tab} /><em>Ejemplo</em></div>
-      </section>
+        <section className="w-art">
+          <div className="w-tabs" role="group" aria-label="Ver ejemplo">
+            {TABS.map((t) => (
+              <button key={t.id} aria-pressed={tab === t.id} onClick={() => { setTab(t.id); setAuto(false); }}><Line name={t.icon} />{t.label}</button>
+            ))}
+          </div>
+          <div className="w-card" key={tab}><Demo tab={tab} /><em>Ejemplo</em></div>
+        </section>
+
+        <footer>
+          {error && <p role="alert">No se pudo iniciar sesión: {error}</p>}
+          <button className="w-google" disabled={going} onClick={() => { setGoing(true); onStart(); }}>
+            {going ? <span className="w-spin" /> : <GoogleIcon />}{going ? 'Abriendo Google…' : 'Empezar con Google'}
+          </button>
+          <small>Gratis. Cada cuenta ve solo sus datos.</small>
+        </footer>
+      </div>
 
       {taps.map((t) => (
         <span key={t.id} className="w-tap" style={{ left: t.x, top: t.y }} aria-hidden="true" onAnimationEnd={() => setTaps((all) => all.filter((x) => x.id !== t.id))}>
