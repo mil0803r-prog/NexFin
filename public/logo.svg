@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffa000"/><stop offset=".45" stop-color="#ff7200"/><stop offset="1" stop-color="#ee4b00"/></linearGradient>
+    <linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a3a"/><stop offset="1" stop-color="#0d0d0d"/></linearGradient>
+  </defs>
+  <path d="M22 34 63 8.500q5-3 7.500 2L75 19 30 36Z" fill="url(#c)"/>
+  <path d="M29 36 76 20q5-1.500 7 3.500L88 40H30Z" fill="url(#c)"/>
+  <path d="M5 46v-5q0-14 16-14h24L28 45Z" fill="#c93f00"/><path d="M5.800 42q0-14 15.500-14h23" fill="none" stroke="#ffab24" stroke-width="1.800" stroke-linecap="round"/>
+  <path d="M5 40c2 5 7 6.500 13 6L75 33.500q13-2 13 10V81q0 11-12 11H17Q5 92 5 80Z" fill="url(#w)"/>
+  <path d="M6 41c3 5 8 5.800 14 5L75 34.500q9-1.500 11.800 4" fill="none" stroke="#ffc54a" stroke-width="1.800" stroke-linecap="round"/>
+  <path d="M11 58q0-6 7-7l57-10q7-1 7 6v32q0 7-7 7H18q-7 0-7-7Z" fill="none" stroke="#fff" stroke-width="1.200" stroke-dasharray="3 2.600" stroke-linecap="round" opacity=".9"/>
+  <g fill="#fff"><rect x="23" y="70" width="10" height="13" rx="2"/><rect x="36" y="65" width="10" height="18" rx="2"/><rect x="49" y="58" width="10" height="25" rx="2"/>
+  <path d="M17 66c17-1 29-8 38-18l-4-3.500L67 40l-2 17-4.200-4C50 63 35 68 17 66Z"/></g>
+  <path d="M95 55H76q-11 0-11 10.500T76 76h19q2 0 2-2V57q0-2-2-2Z" fill="url(#w)" stroke="#ffb020" stroke-width="1.600"/>
+  <circle cx="76" cy="65.500" r="5" fill="#fff"/>
+</svg>

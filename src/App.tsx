@@ -45,13 +45,13 @@ export default function App() {
   return (
     <Ctx.Provider value={{ d, set, toast }}>
       <aside>
-        <div className="brand"><img src="./logo.webp" alt="Logo de Machine" /><div><span>machine</span><small>Tu dinero en marcha</small></div></div>
+        <div className="brand"><img src="./logo.svg" alt="Logo de Machine" /><div><span>machine</span><small>Tu dinero en marcha</small></div></div>
         {GROUPS.map(([name, keys]) => <nav key={name} aria-label={name}><h3>{name}</h3>{keys.map(link)}</nav>)}
         <p>Tus datos se guardan solo en este dispositivo.</p>
       </aside>
       <div className="page">
         <header className="top">
-          <a className="mob mark" href="#inicio" aria-label="Machine, inicio"><img src="./logo.webp" alt="" /></a>
+          <a className="mob mark" href="#inicio" aria-label="Machine, inicio"><img src="./logo.svg" alt="" /></a>
           <div className="grow">
             <h1>{page === 'inicio' ? hello : title}</h1>
             <small>{today}</small>
