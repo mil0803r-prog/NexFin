@@ -27,8 +27,28 @@ const Line = ({ name }: { name: IconKey }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[name]} /></svg>
 );
 
-// [icono, izquierda %, arriba %, duración s]. Pocos y en los bordes, para no saturar.
-const FLOATING: [IconKey, number, number, number][] = [['wallet', 7, 9, 11], ['coins', 83, 13, 13], ['target', 5, 62, 14], ['trend', 86, 58, 12]];
+/** Fondo: los iconos repetidos en una rejilla pareja, sin huecos. */
+function Pattern() {
+  const names: IconKey[] = ['wallet', 'trend', 'coins', 'target', 'card', 'pie', 'pig', 'calendar'];
+  return (
+    <svg className="w-bg" aria-hidden="true">
+      <defs>
+        <pattern id="w-icons" width="288" height="144" patternUnits="userSpaceOnUse">
+          {names.map((n, i) => (
+            <g key={n} transform={`translate(${(i % 4) * 72 + (i < 4 ? 22 : 40)} ${i < 4 ? 22 : 94}) scale(1.2)`}><path d={ICONS[n]} /></g>
+          ))}
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#w-icons)" />
+    </svg>
+  );
+}
+
+const FEATURES: [IconKey, string, string][] = [
+  ['wallet', 'Controla tus gastos', 'Sabes en qué se va tu dinero.'],
+  ['target', 'Cumple tus metas', 'Ahorra con un objetivo claro.'],
+  ['trend', 'Sigue tus inversiones', 'Mira cómo crece tu patrimonio.'],
+];
 
 const TABS = [
   { id: 'ingresos', label: 'Ingresos', icon: 'coins' },
@@ -107,42 +127,33 @@ export default function Welcome({ onStart, error }: { onStart: () => void; error
     const tap = { id: e.timeStamp, x: e.clientX - r.left, y: e.clientY - r.top };
     setTaps((all) => [...all.slice(-5), tap]);
   };
-  const move = (e: PointerEvent<HTMLElement>) => {
-    e.currentTarget.style.setProperty('--mx', String(e.clientX / innerWidth - 0.5));
-    e.currentTarget.style.setProperty('--my', String(e.clientY / innerHeight - 0.5));
-  };
 
   return (
-    <main className="welcome" onPointerDown={press} onPointerMove={move}>
-      <div className="w-bg" aria-hidden="true">
-        {FLOATING.map(([name, x, y, time], i) => (
-          <span key={name} style={{ left: `${x}%`, top: `${y}%`, animationDuration: `${time}s`, animationDelay: `${-i * 2}s`, ['--depth' as string]: (i % 2) + 1 }}><Line name={name} /></span>
-        ))}
-      </div>
-
+    <main className="welcome" onPointerDown={press}>
+      <Pattern />
       <div className="w-main">
-        <header>
+        <section className="w-intro">
           <div className="w-brand"><img src="./logo.svg" alt="" />NexFin</div>
           <h1>Este es el lugar correcto para <em>mejorar tus finanzas</em></h1>
           <p>Controla tus gastos, cumple tus metas e invierte mejor.</p>
-        </header>
+          <ul>
+            {FEATURES.map(([icon, title, text]) => <li key={title}><span><Line name={icon} /></span><div><b>{title}</b>{text}</div></li>)}
+          </ul>
+        </section>
 
-        <section className="w-art">
+        <section className="w-start">
           <div className="w-tabs" role="group" aria-label="Ver ejemplo">
             {TABS.map((t) => (
               <button key={t.id} aria-pressed={tab === t.id} onClick={() => { setTab(t.id); setAuto(false); }}><Line name={t.icon} />{t.label}</button>
             ))}
           </div>
           <div className="w-card" key={tab}><Demo tab={tab} /><em>Ejemplo</em></div>
-        </section>
-
-        <footer>
-          {error && <p role="alert">No se pudo iniciar sesión: {error}</p>}
           <button className="w-google" disabled={going} onClick={() => { setGoing(true); onStart(); }}>
             {going ? <span className="w-spin" /> : <GoogleIcon />}{going ? 'Abriendo Google…' : 'Empezar con Google'}
           </button>
+          {error && <p role="alert">No se pudo iniciar sesión: {error}</p>}
           <small>Gratis. Cada cuenta ve solo sus datos.</small>
-        </footer>
+        </section>
       </div>
 
       {taps.map((t) => (
