@@ -185,3 +185,5 @@ h1{font-size:18px;font-weight:700;letter-spacing:-.02em}
 .gate>div{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(100%,340px)}
 .gate img{width:88px}
 .gate button{width:100%;justify-content:center}
+/* Sin sesión no hay menú lateral. */
+body:has(.welcome),body:has(.gate){padding:0}

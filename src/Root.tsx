@@ -4,6 +4,7 @@ import { remoteFor, Session, signIn, supabase } from './cloud';
 import { Data, emptyData } from './finance';
 import { KEY, load, save } from './store';
 import { Cache, sync } from './sync';
+import Welcome from './Welcome';
 
 function useToast() {
   const [msg, setMsg] = useState('');
@@ -149,12 +150,8 @@ function Auth() {
   }, []);
   if (session === undefined) return <Gate text="Cargando…" />;
   if (session) return <Cloud key={session.user.id} session={session} />;
-  return (
-    <Gate text="Tu dinero en marcha. Cada cuenta ve solo sus datos.">
-      <button onClick={async () => { const { error } = await signIn(); if (error) setError(error.message); }}>Continuar con Google</button>
-      {error && <p role="alert">No se pudo iniciar sesión: {error}</p>}
-    </Gate>
-  );
+  const start = async () => { const { error } = await signIn(); if (error) setError(error.message); };
+  return <Welcome onStart={start} error={error} />;
 }
 
 export default function Root() {
