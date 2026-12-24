@@ -160,7 +160,7 @@ input[type=file]{padding:8px}input[type=file]::file-selector-button{font:inherit
   .kpis b{font-size:15px;white-space:nowrap}
 }
 
-/* Marca Machine */
+/* Marca NexFin */
 :root{--display:'Unbounded Variable','Plus Jakarta Sans Variable',sans-serif}
 h1,.big,.brand span{font-family:var(--display)}
 h1{font-size:18px;font-weight:700;letter-spacing:-.02em}

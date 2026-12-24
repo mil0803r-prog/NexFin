@@ -7,7 +7,7 @@ import { Card, Sheet } from '../ui';
 export default function Settings() {
   const { d, set, toast } = useStore();
   const [adding, setAdding] = useState(false);
-  const backup = () => download(`respaldo_machine_${ymd()}.json`, JSON.stringify({ ...d, geminiKey: '' }, null, 2), 'application/json');
+  const backup = () => download(`respaldo_nexfin_${ymd()}.json`, JSON.stringify({ ...d, geminiKey: '' }, null, 2), 'application/json');
 
   const restore = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

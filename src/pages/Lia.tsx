@@ -24,7 +24,7 @@ async function answer(q: string, d: Data): Promise<string> {
   const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': d.geminiKey },
-    body: JSON.stringify({ contents: [{ parts: [{ text: `Eres LIA, asesora financiera de Machine. Responde breve y en español.\nDatos del usuario: ${summary(d)}\nPregunta: ${q}` }] }] }),
+    body: JSON.stringify({ contents: [{ parts: [{ text: `Eres LIA, asesora financiera de NexFin. Responde breve y en español.\nDatos del usuario: ${summary(d)}\nPregunta: ${q}` }] }] }),
   });
   if (!res.ok) return `Gemini respondió con error ${res.status}. Revisa tu clave.\n\n${summary(d)}`;
   return (await res.json()).candidates?.[0]?.content?.parts?.[0]?.text ?? 'Sin respuesta.';
