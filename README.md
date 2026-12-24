@@ -1,4 +1,6 @@
-# Finanzas Mil Pro
+# Machine
+
+_Tu dinero en marcha._
 
 App de finanzas personales en soles: movimientos, inversiones, cuentas, presupuesto, metas,
 préstamos, calendario, estadísticas y la asesora LIA.
