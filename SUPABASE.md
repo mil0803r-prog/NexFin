@@ -1,7 +1,7 @@
 # Inicio de sesión con Google (Supabase)
 
 Proyecto **NexFin** (`gitospxafaicygwxasxv`). La tabla y la seguridad por fila ya están creadas
-(`supabase/schema.sql`). Falta activar Google; hasta entonces la app guarda solo en el dispositivo.
+(`supabase/schema.sql`) y el acceso con Google está activado. Estos son los pasos que se siguieron.
 
 1. **Google** — https://console.cloud.google.com/auth/clients
    - Si lo pide, completa la pantalla de consentimiento: nombre `NexFin`, usuarios *externos* y *publicar la app*.
@@ -14,6 +14,6 @@ Proyecto **NexFin** (`gitospxafaicygwxasxv`). La tabla y la seguridad por fila y
 3. **Direcciones** — https://supabase.com/dashboard/project/gitospxafaicygwxasxv/auth/url-configuration
    - *Site URL*: `https://nex-fin-inky.vercel.app`
    - *Redirect URLs*: `https://nex-fin-inky.vercel.app/**`
-4. **Encender el login** — en `src/config.ts`, cambia `LOGIN_ACTIVE` a `true`.
+4. **Login encendido** — `LOGIN_ACTIVE` en `src/config.ts`.
 
 Nunca subas al repositorio la clave `service_role` / `sb_secret_…` ni el *Client Secret* de Google.
