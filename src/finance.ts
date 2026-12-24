@@ -12,7 +12,7 @@ export type AssetType = 'Acción' | 'ETF' | 'Cripto' | 'Fondo mutuo' | 'Depósit
 export interface Trade { id: string; kind: 'buy' | 'sell' | 'dividend'; qty: number; price: number; date: string }
 export interface Investment { id: string; name: string; type: AssetType; currency: 'PEN' | 'USD'; price: number; rate: number; coinId: string; trades: Trade[]; history: { date: string; price: number }[] }
 export interface Data {
-  version: 1; name: string; theme: 'dark' | 'light'; usdRate: number; historyStart: string; weeklyIncome: number; geminiKey: string;
+  version: 1; name: string; usdRate: number; historyStart: string; weeklyIncome: number; geminiKey: string;
   accounts: Account[]; categories: Category[]; movements: Movement[]; goals: Goal[]; loans: Loan[];
   fixed: Fixed[]; planned: Planned[]; quick: Quick[]; investments: Investment[];
 }
@@ -27,7 +27,7 @@ export function emptyData(): Data {
   const cats = [['Comida', '🍽️'], ['Pasaje', '🚌'], ['Gastos Hormiga', '🐜'], ['Servicios', '💡'], ['Salud', '💊'], ['Entretenimiento', '🎬'], ['Sueldo', '💼'], ['Otros', '📦']];
   const categories = cats.map(([name, icon]) => ({ id: name.toLowerCase().replace(/\s/g, '-'), name, icon }));
   return {
-    version: 1, name: '', theme: 'dark', usdRate: 3.75, historyStart: '', weeklyIncome: 0, geminiKey: '',
+    version: 1, name: '', usdRate: 3.75, historyStart: '', weeklyIncome: 0, geminiKey: '',
     accounts: [{ id: 'efectivo', name: 'Efectivo', type: 'Efectivo', initial: 0, color: '#f59e0b' }],
     categories, movements: [], goals: [], loans: [], fixed: [], planned: [], investments: [],
     quick: [

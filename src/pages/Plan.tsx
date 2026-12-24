@@ -44,7 +44,7 @@ export function Budget() {
           <div key={p.id} className="meter">
             <div className="row between"><b>{p.name}</b><span>{money(spent(p.categoryId))} / {money(p.amount)}</span>
               <button className="icon" aria-label="Eliminar" onClick={() => set((s) => ({ ...s, planned: s.planned.filter((x) => x.id !== p.id) }))}>🗑️</button></div>
-            <Bar value={(spent(p.categoryId) / p.amount) * 100} color={spent(p.categoryId) > p.amount ? 'var(--down)' : undefined} />
+            <Bar value={(spent(p.categoryId) / p.amount) * 100} color={spent(p.categoryId) > p.amount ? 'var(--text)' : undefined} />
           </div>
         ))}
       </Card>

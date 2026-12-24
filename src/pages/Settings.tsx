@@ -23,10 +23,9 @@ export default function Settings() {
 
   return (
     <>
-      <Card title="Perfil y apariencia">
+      <Card title="Perfil">
         <label>Tu nombre<input value={d.name} onChange={(e) => set((s) => ({ ...s, name: e.target.value }))} /></label>
         <label>Tipo de cambio (S/ por US$)<input type="number" step="0.01" min={0} value={d.usdRate} onChange={(e) => set((s) => ({ ...s, usdRate: Number(e.target.value) }))} /></label>
-        <button className="ghost" onClick={() => set((s) => ({ ...s, theme: s.theme === 'dark' ? 'light' : 'dark' }))}>Cambiar a tema {d.theme === 'dark' ? 'claro' : 'oscuro'}</button>
         <button className="ghost" onClick={() => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())}>Pantalla completa</button>
       </Card>
       <Card title="Categorías" action={<button onClick={() => setAdding(true)}>+ Categoría</button>}>

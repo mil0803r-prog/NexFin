@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Account, balance, cash, money, round, uid } from '../finance';
 import { upsert, useStore } from '../store';
-import { Amount, Card, COLORS, Sheet } from '../ui';
+import { Amount, Card, Sheet } from '../ui';
 
 export default function Accounts() {
   const { d, set, toast } = useStore();
@@ -12,7 +12,7 @@ export default function Accounts() {
       <Card className="hero"><small>Saldo total consolidado</small><p className="big"><Amount value={cash(d)} /></p><button onClick={() => setEdit('new')}>+ Nueva cuenta</button></Card>
       <div className="grid2">
         {d.accounts.map((a) => (
-          <Card key={a.id} title={a.name} action={<span className="tag" style={{ background: a.color }}>{a.type}</span>}>
+          <Card key={a.id} title={a.name} action={<span className="tag">{a.type}</span>}>
             <p className="big">{money(balance(d, a.id))}</p>
             <button className="ghost" onClick={() => setEdit(a)}>Editar</button>
             <button className="icon" aria-label="Eliminar cuenta" onClick={() => {
@@ -33,7 +33,7 @@ export default function Accounts() {
           onSave={(v) => set((s) => {
             const id = item?.id ?? uid();
             const moved = item ? balance(s, id) - item.initial : 0;
-            return { ...s, accounts: upsert(s.accounts, { id, name: v.name, type: v.type as Account['type'], initial: round(Number(v.balance) - moved), color: item?.color ?? COLORS[s.accounts.length % COLORS.length] }) };
+            return { ...s, accounts: upsert(s.accounts, { id, name: v.name, type: v.type as Account['type'], initial: round(Number(v.balance) - moved), color: '' }) };
           })} />
       )}
     </>

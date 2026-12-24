@@ -43,7 +43,7 @@ export function Calendar() {
         </div>
       </Card>
       <Card title={day} action={<button onClick={() => setAdding(true)}>+ Registrar</button>}>
-        {due(day).map((t) => <p key={t}>⏰ {t}</p>)}
+        {due(day).map((t) => <p key={t}>Vence: {t}</p>)}
         <MovementList items={d.movements.filter((x) => x.date === day)} />
       </Card>
       {adding && <MovementSheet date={day} onClose={() => setAdding(false)} />}

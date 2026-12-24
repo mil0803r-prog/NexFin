@@ -63,7 +63,7 @@ export default function Lia() {
       <div className="row wrap">{['¿En qué gasto más?', '¿Cómo voy con mis metas?', '¿Consejo para ahorrar hoy?'].map((q) => <button key={q} className="ghost" onClick={() => send(q)}>{q}</button>)}</div>
       <form className="row" onSubmit={(e: FormEvent) => { e.preventDefault(); send(text); }}>
         <input aria-label="Mensaje" placeholder="Escribe o habla…" value={text} onChange={(e) => setText(e.target.value)} />
-        <button type="button" className="ghost" aria-label="Hablar" onClick={() => listen(send, toast)}>🎙️</button>
+        <button type="button" className="ghost" aria-label="Hablar" onClick={() => listen(send, toast)}><span className="emoji">🎙️</span></button>
         <button type="submit">Enviar</button>
       </form>
     </Card>

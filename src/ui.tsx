@@ -1,7 +1,8 @@
 import { FormEvent, ReactNode, useEffect, useRef, useState } from 'react';
 import { money } from './finance';
 
-export const COLORS = ['#f2602e', '#2dd4bf', '#a855f7', '#f59e0b', '#3b82f6', '#c9f26b', '#f43f5e', '#94a3b8'];
+/** Una sola familia: naranjas y grises cálidos. */
+export const COLORS = ['#ea580c', '#fb923c', '#fdba74', '#fed7aa', '#57504b', '#8a827d', '#bbb4af', '#ddd8d5'];
 
 /** Número que cuenta hasta su nuevo valor. */
 export function Amount({ value }: { value: number }) {

@@ -48,14 +48,14 @@ export default function Home() {
       </Card>
       <form className="row card" onSubmit={submit}>
         <input aria-label="Anotar" placeholder="Gasté 15 en taxi…" value={text} onChange={(e) => setText(e.target.value)} />
-        <button type="button" className="ghost" aria-label="Dictar" onClick={() => listen(setText, toast)}>🎙️</button>
+        <button type="button" className="ghost" aria-label="Dictar" onClick={() => listen(setText, toast)}><span className="emoji">🎙️</span></button>
         <button type="submit">Anotar</button>
       </form>
       <Card title="Gastos frecuentes · 1 toque">
         <div className="grid4">
           {d.quick.map((k, i) => (
             <div key={k.id} className="quick">
-              <button className="ghost" onClick={() => record('expense', k.amount, k.categoryId, k.label)}><span>{k.icon}</span>{k.label}<b>{money(k.amount)}</b></button>
+              <button className="ghost" onClick={() => record('expense', k.amount, k.categoryId, k.label)}><span className="emoji">{k.icon}</span>{k.label}<b>{money(k.amount)}</b></button>
               <button className="icon" aria-label={`Editar ${k.label}`} onClick={() => setEditQuick(i)}>✏️</button>
             </div>
           ))}

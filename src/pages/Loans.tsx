@@ -31,7 +31,7 @@ export default function Loans() {
             <div className="stats"><span>Pagado<b className="up">{money(i.paid)}</b></span><span>Falta<b className="down">{money(i.pending)}</b></span><span>Interés<b>{money(i.interest)}</b></span></div>
             {l.note && <p className="muted">{l.note}</p>}
             {next && <p className="muted">Próxima cuota: {next.date} {next.date < ymd() && <b className="down">(vencida)</b>}</p>}
-            {i.schedule.length > 0 && <details><summary>Cronograma</summary><ul className="list">{i.schedule.map((c) => <li key={c.n}><div><b>Cuota {c.n}</b><small>{c.date}</small></div><strong>{money(c.amount)}</strong><span>{c.paid ? '✅' : '⏳'}</span></li>)}</ul></details>}
+            {i.schedule.length > 0 && <details><summary>Cronograma</summary><ul className="list">{i.schedule.map((c) => <li key={c.n}><div><b>Cuota {c.n}</b><small>{c.date}</small></div><strong>{money(c.amount)}</strong><span className={c.paid ? 'up' : 'muted'}>{c.paid ? 'Pagada' : 'Pendiente'}</span></li>)}</ul></details>}
             <div className="row">
               {i.pending > 0 ? <button onClick={() => setSheet({ kind: 'pay', loan: l })}>{l.kind === 'bank' ? 'Pagar cuota' : 'Abonar'}</button> : <b className="up">✓ Saldado</b>}
               <button className="icon" aria-label="Eliminar préstamo" onClick={() => confirm('¿Eliminar este préstamo?') && set((s) => ({ ...s, loans: s.loans.filter((x) => x.id !== l.id) }))}>🗑️</button>
