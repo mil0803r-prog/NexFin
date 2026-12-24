@@ -1,4 +1,5 @@
 import '@fontsource-variable/sora';
+import { PointerEvent, useEffect, useState } from 'react';
 import './welcome.css';
 
 const GoogleIcon = () => (
@@ -10,36 +11,144 @@ const GoogleIcon = () => (
   </svg>
 );
 
-const WORDS = ['controlar tus gastos', 'hacer crecer tu dinero', 'cumplir tus metas'];
+/** Dibujos de línea de 24×24. */
+const ICONS = {
+  wallet: 'M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11M16 13.5h.01',
+  coins: 'M12 8c3.900 0 7-1.300 7-3s-3.100-3-7-3-7 1.300-7 3 3.100 3 7 3ZM5 5v14c0 1.700 3.100 3 7 3s7-1.300 7-3V5M5 10c0 1.700 3.100 3 7 3s7-1.300 7-3M5 15c0 1.700 3.100 3 7 3s7-1.300 7-3',
+  pig: 'M5 11a7 6 0 0 1 12-3l3-1v4l1.500 1v4h-3l-1.500 3h-3v-2h-3v2H8l-1.500-3.500A6 6 0 0 1 5 11ZM15 11h.01M9 8h4',
+  trend: 'M3 17l6-6 4 4 8-8M15 7h6v6',
+  target: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM12 12h.01',
+  card: 'M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 10h18M7 15h4',
+  pie: 'M12 3v9h9M20.500 15.500A9 9 0 1 1 8.500 3.500',
+  calendar: 'M4 6h16v15H4ZM4 11h16M8 3v5M16 3v5',
+};
+type IconKey = keyof typeof ICONS;
+const Line = ({ name }: { name: IconKey }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[name]} /></svg>
+);
+
+// [icono, izquierda %, arriba %, tamaño px, duración s]
+const FLOATING: [IconKey, number, number, number, number][] = [
+  ['wallet', 6, 8, 46, 9], ['coins', 84, 6, 52, 11], ['pig', 44, 3, 40, 10], ['trend', 93, 40, 42, 8], ['target', 3, 46, 38, 12],
+  ['card', 12, 86, 50, 10], ['pie', 50, 91, 42, 9], ['calendar', 88, 82, 40, 11],
+];
+
+const TABS = [
+  { id: 'ingresos', label: 'Ingresos', icon: 'coins' },
+  { id: 'metas', label: 'Metas', icon: 'target' },
+  { id: 'inversiones', label: 'Inversiones', icon: 'trend' },
+] as const;
+type Tab = (typeof TABS)[number]['id'];
+
+/** Cuenta desde cero hasta el valor. */
+function Count({ to, prefix = '', suffix = '' }: { to: number; prefix?: string; suffix?: string }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return setN(to);
+    let frame = 0;
+    const start = performance.now();
+    const step = (t: number) => {
+      const k = Math.min(1, (t - start) / 900);
+      setN(Math.round(to * (1 - (1 - k) ** 3)));
+      if (k < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [to]);
+  return <>{prefix}{n.toLocaleString('es-PE')}{suffix}</>;
+}
+
+function Demo({ tab }: { tab: Tab }) {
+  if (tab === 'ingresos') return (
+    <>
+      <span>Ingresos del mes</span>
+      <strong><Count to={3200} prefix="S/ " /></strong>
+      <svg viewBox="0 0 300 130">{[44, 62, 54, 80, 98, 122].map((h, i) => <rect key={i} x={6 + i * 50} y={128 - h} width="34" height={h} rx="9" style={{ animationDelay: `${i * 0.08}s` }} />)}</svg>
+    </>
+  );
+  if (tab === 'metas') return (
+    <>
+      <span>Tus metas</span>
+      <strong><Count to={72} suffix="%" /></strong>
+      <ul>
+        {([['Viaje a Cusco', 72], ['Moto nueva', 45], ['Fondo de emergencia', 88]] as const).map(([name, pct], i) => (
+          <li key={name}>{name}<b>{pct}%</b><i style={{ width: `${pct}%`, animationDelay: `${i * 0.12}s` }} /></li>
+        ))}
+      </ul>
+    </>
+  );
+  return (
+    <>
+      <span>Rendimiento</span>
+      <strong><Count to={12} prefix="+" suffix="%" /></strong>
+      <svg viewBox="0 0 300 130">
+        <path className="area" d="M6 112 62 86l46 12 52-42 46-12 88-34V130H6Z" />
+        <path className="line" d="M6 112 62 86l46 12 52-42 46-12 88-34" pathLength={1} />
+      </svg>
+    </>
+  );
+}
 
 export default function Welcome({ onStart, error }: { onStart: () => void; error: string }) {
+  const [tab, setTab] = useState<Tab>('ingresos');
+  const [auto, setAuto] = useState(true);
+  const [taps, setTaps] = useState<{ id: number; x: number; y: number }[]>([]);
+  const [going, setGoing] = useState(false);
+
+  // Las vistas pasan solas hasta que la persona elige una.
+  useEffect(() => {
+    if (!auto || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t = setInterval(() => setTab((c) => TABS[(TABS.findIndex((x) => x.id === c) + 1) % TABS.length].id), 4200);
+    return () => clearInterval(t);
+  }, [auto]);
+  // Si vuelve atrás desde Google, el botón se reactiva.
+  useEffect(() => { const on = () => setGoing(false); addEventListener('pageshow', on); return () => removeEventListener('pageshow', on); }, []);
+  useEffect(() => { if (error) setGoing(false); }, [error]);
+
+  const press = (e: PointerEvent) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const tap = { id: e.timeStamp, x: e.clientX - r.left, y: e.clientY - r.top };
+    setTaps((all) => [...all.slice(-5), tap]);
+  };
+  const move = (e: PointerEvent<HTMLElement>) => {
+    e.currentTarget.style.setProperty('--mx', String(e.clientX / innerWidth - 0.5));
+    e.currentTarget.style.setProperty('--my', String(e.clientY / innerHeight - 0.5));
+  };
+
   return (
-    <main className="welcome">
+    <main className="welcome" onPointerDown={press} onPointerMove={move}>
+      <div className="w-bg" aria-hidden="true">
+        <i /><i /><i />
+        {FLOATING.map(([name, x, y, size, time], i) => (
+          <span key={name} style={{ left: `${x}%`, top: `${y}%`, width: size * 1.25, height: size * 1.25, animationDuration: `${time}s`, animationDelay: `${-i * 1.3}s`, ['--depth' as string]: (i % 3) + 1 }}><Line name={name} /></span>
+        ))}
+      </div>
+
       <section className="w-text">
         <div className="w-brand"><img src="./logo.svg" alt="" />NexFin</div>
         <h1>Este es el lugar correcto para <em>mejorar tus finanzas</em></h1>
-        <p className="w-rotate">
-          <span className="sr">Controla tus gastos, haz crecer tu dinero y cumple tus metas.</span>
-          <span aria-hidden="true">Aquí vas a</span>
-          <span className="w-words" aria-hidden="true">{WORDS.map((w, i) => <b key={w} style={{ animationDelay: `${i * 3}s` }}>{w}</b>)}</span>
-        </p>
-        <button className="w-google" onClick={onStart}><GoogleIcon />Empezar con Google</button>
+        <p>Anota lo que ganas y gastas, ahorra para tus metas y sigue tus inversiones.</p>
+        <button className="w-google" disabled={going} onClick={() => { setGoing(true); onStart(); }}>
+          {going ? <span className="w-spin" /> : <GoogleIcon />}{going ? 'Abriendo Google…' : 'Empezar con Google'}
+        </button>
         {error && <p role="alert">No se pudo iniciar sesión: {error}</p>}
         <small>Gratis. Cada cuenta ve solo sus datos.</small>
       </section>
 
-      <div className="w-art" aria-hidden="true">
-        <div className="w-card">
-          <img src="./logo.svg" alt="" />
-          <svg viewBox="0 0 300 140">
-            {[44, 62, 54, 80, 98, 122].map((h, i) => <rect key={i} x={14 + i * 48} y={136 - h} width="30" height={h} rx="8" style={{ animationDelay: `${0.3 + i * 0.12}s` }} />)}
-            <path d="M14 108 70 84l46 10 52-36 46-14 68-34" pathLength={1} />
-          </svg>
+      <section className="w-art">
+        <div className="w-tabs" role="group" aria-label="Ver ejemplo">
+          {TABS.map((t) => (
+            <button key={t.id} aria-pressed={tab === t.id} onClick={() => { setTab(t.id); setAuto(false); }}><Line name={t.icon} />{t.label}</button>
+          ))}
         </div>
-        <span className="w-chip a">↗ Ingresos</span>
-        <span className="w-chip b">◎ Metas</span>
-        <span className="w-chip c">▲ Inversiones</span>
-      </div>
+        <div className="w-card" key={tab}><Demo tab={tab} /><em>Ejemplo</em></div>
+      </section>
+
+      {taps.map((t) => (
+        <span key={t.id} className="w-tap" style={{ left: t.x, top: t.y }} aria-hidden="true" onAnimationEnd={() => setTaps((all) => all.filter((x) => x.id !== t.id))}>
+          <i /><b>S/</b><b>S/</b><b>S/</b>
+        </span>
+      ))}
     </main>
   );
 }
