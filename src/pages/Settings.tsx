@@ -1,3 +1,4 @@
+import { Icon } from '../icons';
 import { ChangeEvent, useState } from 'react';
 import { emptyData, importBackup, toCSV, uid, ymd } from '../finance';
 import { download, useStore } from '../store';
@@ -22,7 +23,7 @@ export default function Settings() {
   };
 
   return (
-    <>
+    <div className="cards">
       <Card title="Perfil">
         <label>Tu nombre<input value={d.name} onChange={(e) => set((s) => ({ ...s, name: e.target.value }))} /></label>
         <label>Tipo de cambio (S/ por US$)<input type="number" step="0.01" min={0} value={d.usdRate} onChange={(e) => set((s) => ({ ...s, usdRate: Number(e.target.value) }))} /></label>
@@ -33,7 +34,7 @@ export default function Settings() {
           <button key={c.id} className="ghost" onClick={() => {
             if (d.movements.some((m) => m.categoryId === c.id)) return toast('Tiene movimientos; no se puede quitar.');
             if (confirm(`¿Quitar ${c.name}?`)) set((s) => ({ ...s, categories: s.categories.filter((x) => x.id !== c.id) }));
-          }}>{c.icon} {c.name} ✕</button>
+          }}>{c.name}<Icon name="close" size={14} /></button>
         ))}</div>
       </Card>
       <Card title="Inteligencia artificial">
@@ -43,13 +44,13 @@ export default function Settings() {
         <p className="muted">Tus datos viven en este dispositivo. Descarga una copia con frecuencia.</p>
         <button onClick={backup}>Descargar respaldo (JSON)</button>
         <button className="ghost" onClick={() => download(`movimientos_${ymd()}.csv`, '\ufeff' + toCSV(d), 'text/csv')}>Exportar a Excel (CSV)</button>
-        <label className="file">Restaurar respaldo (también de la app anterior)<input type="file" accept="application/json,.json" onChange={restore} /></label>
+        <label className="file"><span><Icon name="upload" size={18} />Restaurar respaldo</span><input type="file" accept="application/json,.json" onChange={restore} /></label>
         <button className="danger" onClick={() => {
           if (prompt('Esto borra todo. Escribe BORRAR para confirmar.') !== 'BORRAR') return;
           backup(); set(() => emptyData()); toast('Datos borrados');
         }}>Borrar todos los datos</button>
       </Card>
-      {adding && <Sheet title="Nueva categoría" onClose={() => setAdding(false)} fields={[{ name: 'name', label: 'Nombre' }, { name: 'icon', label: 'Emoji', value: '🏷️' }]} onSave={(v) => set((s) => ({ ...s, categories: [...s.categories, { id: uid(), name: v.name, icon: v.icon }] }))} />}
-    </>
+      {adding && <Sheet title="Nueva categoría" onClose={() => setAdding(false)} fields={[{ name: 'name', label: 'Nombre' }]} onSave={(v) => set((s) => ({ ...s, categories: [...s.categories, { id: uid(), name: v.name, icon: '' }] }))} />}
+    </div>
   );
 }

@@ -1,3 +1,4 @@
+import { Icon } from '../icons';
 import { FormEvent, useState } from 'react';
 import { Data, byCategory, cash, debt, inMonth, money, netWorth, parseEntry, portfolio, sumType, ymd } from '../finance';
 import { addMovement, useStore } from '../store';
@@ -63,8 +64,8 @@ export default function Lia() {
       <div className="row wrap">{['¿En qué gasto más?', '¿Cómo voy con mis metas?', '¿Consejo para ahorrar hoy?'].map((q) => <button key={q} className="ghost" onClick={() => send(q)}>{q}</button>)}</div>
       <form className="row" onSubmit={(e: FormEvent) => { e.preventDefault(); send(text); }}>
         <input aria-label="Mensaje" placeholder="Escribe o habla…" value={text} onChange={(e) => setText(e.target.value)} />
-        <button type="button" className="ghost" aria-label="Hablar" onClick={() => listen(send, toast)}><span className="emoji">🎙️</span></button>
-        <button type="submit">Enviar</button>
+        <button type="button" className="ghost" aria-label="Hablar" onClick={() => listen(send, toast)}><Icon name="mic" /></button>
+        <button type="submit" aria-label="Enviar"><Icon name="send" /></button>
       </form>
     </Card>
   );

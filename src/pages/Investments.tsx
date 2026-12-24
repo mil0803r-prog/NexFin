@@ -1,3 +1,4 @@
+import { Icon } from '../icons';
 import { useState } from 'react';
 import { AssetType, Investment, Trade, compound, money, portfolio, position, round, toPEN, uid, ymd } from '../finance';
 import { addMovement, upsert, useStore } from '../store';
@@ -51,7 +52,7 @@ export default function Investments() {
   const inv = sheet?.inv;
   return (
     <>
-      <Card className="hero">
+      <section className="hero">
         <small>Valor del portafolio</small>
         <p className="big"><Amount value={p.value} /></p>
         <p className={p.gain >= 0 ? 'up' : 'down'}>{p.gain >= 0 ? '▲' : '▼'} {money(p.gain)} ({p.cost ? ((p.gain / p.cost) * 100).toFixed(2) : '0.00'}%) sobre {money(p.cost)}</p>
@@ -59,16 +60,17 @@ export default function Investments() {
           <button onClick={() => setSheet({ kind: 'new' })}>+ Nueva inversión</button>
           {coins.length > 0 && <button className="ghost" disabled={loading} onClick={refresh}>{loading ? 'Actualizando…' : '↻ Precios cripto'}</button>}
         </div>
-      </Card>
-      {d.investments.length === 0 && <Empty>Registra acciones, ETF, cripto, fondos, depósitos a plazo o negocios.</Empty>}
+      </section>
+      {d.investments.length === 0 && <Card><Empty icon="trend" title="Empieza tu portafolio">Registra acciones, ETF, cripto, fondos, depósitos a plazo o negocios.</Empty></Card>}
+      <div className="cards">
       {d.investments.map((i) => {
         const x = position(i), deposit = i.type === 'Depósito a plazo';
         return (
           <Card key={i.id} title={i.name} action={<span className="tag">{i.type}</span>}>
-            <div className="stats">
-              <span>Valor<b>{money(x.value, i.currency)}</b></span>
-              <span>Ganancia<b className={x.gain >= 0 ? 'up' : 'down'}>{money(x.gain, i.currency)}</b></span>
-              <span>{deposit ? 'Tasa anual' : 'Cantidad'}<b>{deposit ? `${i.rate}%` : +x.qty.toFixed(8)}</b></span>
+            <div className="tiles">
+              <div className="tile"><small>Valor</small><b>{money(x.value, i.currency)}</b></div>
+              <div className="tile"><small>Ganancia</small><b className={x.gain >= 0 ? 'up' : 'down'}>{money(x.gain, i.currency)}</b></div>
+              <div className="tile"><small>{deposit ? 'Tasa anual' : 'Cantidad'}</small><b>{deposit ? `${i.rate}%` : +x.qty.toFixed(8)}</b></div>
             </div>
             {!deposit && <p className="muted">Precio {money(i.price, i.currency)} · Cobrado {money(x.dividends, i.currency)} · Ganancia realizada {money(x.realized, i.currency)}</p>}
             <Line height={50} points={i.history.map((h) => h.price)} />
@@ -77,14 +79,16 @@ export default function Investments() {
               <button className="ghost" onClick={() => setSheet({ kind: 'sell', inv: i })}>{deposit ? 'Retirar' : 'Vender'}</button>
               {!deposit && <button className="ghost" onClick={() => setSheet({ kind: 'dividend', inv: i })}>Dividendo</button>}
               {!deposit && <button className="ghost" onClick={() => setSheet({ kind: 'price', inv: i })}>Precio</button>}
-              <button className="icon" aria-label="Eliminar inversión" onClick={() => confirm(`¿Eliminar ${i.name}? Sus movimientos de cuenta se conservan.`) && set((s) => ({ ...s, investments: s.investments.filter((y) => y.id !== i.id), movements: s.movements.map((m) => (m.investmentId === i.id ? { ...m, investmentId: undefined } : m)) }))}>🗑️</button>
+              <button className="icon" aria-label="Eliminar inversión" onClick={() => confirm(`¿Eliminar ${i.name}? Sus movimientos de cuenta se conservan.`) && set((s) => ({ ...s, investments: s.investments.filter((y) => y.id !== i.id), movements: s.movements.map((m) => (m.investmentId === i.id ? { ...m, investmentId: undefined } : m)) }))}><Icon name="trash" /></button>
             </div>
           </Card>
         );
       })}
+      </div>
+      <div className="cards">
       {alloc.length > 0 && <Card title="Distribución"><Donut items={alloc} /></Card>}
       <Card title="Simulador de interés compuesto">
-        <div className="grid4">
+        <div className="tiles two">
           {([['initial', 'Inicial S/'], ['monthly', 'Cada mes S/'], ['rate', '% anual'], ['years', 'Años']] as const).map(([k, label]) => (
             <label key={k}>{label}<input type="number" min={0} value={sim[k]} onChange={(e) => setSim({ ...sim, [k]: Number(e.target.value) })} /></label>
           ))}
@@ -93,6 +97,7 @@ export default function Investments() {
         <p className="muted">Aportarías {money(sim.initial + sim.monthly * 12 * Math.min(50, Math.max(1, sim.years)))}. Estimación; la rentabilidad no está garantizada.</p>
         <Line points={future} />
       </Card>
+      </div>
       {sheet?.kind === 'new' && (
         <Sheet title="Nueva inversión" onClose={() => setSheet(undefined)}
           fields={[

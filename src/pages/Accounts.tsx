@@ -1,3 +1,4 @@
+import { Icon } from '../icons';
 import { useState } from 'react';
 import { Account, balance, cash, money, round, uid } from '../finance';
 import { upsert, useStore } from '../store';
@@ -9,20 +10,20 @@ export default function Accounts() {
   const item = edit === 'new' ? undefined : edit;
   return (
     <>
-      <Card className="hero"><small>Saldo total consolidado</small><p className="big"><Amount value={cash(d)} /></p><button onClick={() => setEdit('new')}>+ Nueva cuenta</button></Card>
-      <div className="grid2 wide">
+      <section className="hero"><small>Saldo total consolidado</small><p className="big"><Amount value={cash(d)} /></p><button onClick={() => setEdit('new')}>+ Nueva cuenta</button></section>
+      <div className="cards">
         {d.accounts.map((a) => (
           <Card key={a.id} title={a.name} action={<span className="tag">{a.type}</span>}>
             <p className="big">{money(balance(d, a.id))}</p>
-            <button className="ghost" onClick={() => setEdit(a)}>Editar</button>
+            <div className="row between"><button className="ghost" onClick={() => setEdit(a)}>Editar</button>
             <button className="icon" aria-label="Eliminar cuenta" onClick={() => {
               if (d.movements.some((m) => m.accountId === a.id || m.toId === a.id)) return toast('La cuenta tiene movimientos; elimínalos primero.');
               if (confirm(`¿Eliminar ${a.name}?`)) set((s) => ({ ...s, accounts: s.accounts.filter((x) => x.id !== a.id) }));
-            }}>🗑️</button>
+            }}><Icon name="trash" /></button></div>
           </Card>
         ))}
       </div>
-      <p className="muted wide">Para mover dinero entre cuentas usa + → Transferencia.</p>
+      <p className="muted">Para mover dinero entre cuentas usa + → Transferencia.</p>
       {edit && (
         <Sheet title={item ? 'Editar cuenta' : 'Nueva cuenta'} onClose={() => setEdit(undefined)}
           fields={[

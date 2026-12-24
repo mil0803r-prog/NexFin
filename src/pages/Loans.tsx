@@ -1,5 +1,6 @@
+import { Icon } from '../icons';
 import { useState } from 'react';
-import { Loan, debt, loanInfo, money, round, uid, ymd } from '../finance';
+import { Loan, debt, fmtDate, loanInfo, money, round, uid, ymd } from '../finance';
 import { addMovement, upsert, useStore } from '../store';
 import { Amount, Bar, Card, Empty, Sheet } from '../ui';
 
@@ -19,26 +20,28 @@ export default function Loans() {
 
   return (
     <>
-      <Card className="hero"><small>Deuda pendiente</small><p className="big"><Amount value={debt(d)} /></p>
+      <section className="hero"><small>Deuda pendiente</small><p className="big"><Amount value={debt(d)} /></p>
         <div className="row"><button onClick={() => setSheet({ kind: 'bank' })}>+ Préstamo bancario</button><button className="ghost" onClick={() => setSheet({ kind: 'friend' })}>+ Préstamo 0%</button></div>
-      </Card>
-      {!d.loans.length && <Empty>No tienes préstamos registrados.</Empty>}
+      </section>
+      {!d.loans.length && <Card><Empty icon="bank" title="Sin préstamos">Registra créditos bancarios o dinero prestado sin interés.</Empty></Card>}
+      <div className="cards">
       {d.loans.map((l) => {
         const i = loanInfo(l), next = i.schedule.find((c) => !c.paid);
         return (
           <Card key={l.id} title={l.lender} action={<span className="tag">{l.kind === 'bank' ? `${l.paidInstallments}/${l.months} cuotas` : '0% interés'}</span>}>
             <Bar value={(i.paid / (i.total || 1)) * 100} />
-            <div className="stats"><span>Pagado<b className="up">{money(i.paid)}</b></span><span>Falta<b className="down">{money(i.pending)}</b></span><span>Interés<b>{money(i.interest)}</b></span></div>
+            <div className="tiles"><div className="tile"><small>Pagado</small><b className="up">{money(i.paid)}</b></div><div className="tile"><small>Falta</small><b>{money(i.pending)}</b></div><div className="tile"><small>Interés</small><b>{money(i.interest)}</b></div></div>
             {l.note && <p className="muted">{l.note}</p>}
-            {next && <p className="muted">Próxima cuota: {next.date} {next.date < ymd() && <b className="down">(vencida)</b>}</p>}
-            {i.schedule.length > 0 && <details><summary>Cronograma</summary><ul className="list">{i.schedule.map((c) => <li key={c.n}><div><b>Cuota {c.n}</b><small>{c.date}</small></div><strong>{money(c.amount)}</strong><span className={c.paid ? 'up' : 'muted'}>{c.paid ? 'Pagada' : 'Pendiente'}</span></li>)}</ul></details>}
-            <div className="row">
+            {next && <p className="muted">Próxima cuota: {fmtDate(next.date)} {next.date < ymd() && <b className="down">(vencida)</b>}</p>}
+            {i.schedule.length > 0 && <details><summary>Cronograma</summary><ul className="plain">{i.schedule.map((c) => <li key={c.n}><div><b>Cuota {c.n}</b><small>{fmtDate(c.date)}</small></div><strong>{money(c.amount)}</strong><span className={c.paid ? 'up' : 'muted'}>{c.paid ? 'Pagada' : 'Pendiente'}</span></li>)}</ul></details>}
+            <div className="row between">
               {i.pending > 0 ? <button onClick={() => setSheet({ kind: 'pay', loan: l })}>{l.kind === 'bank' ? 'Pagar cuota' : 'Abonar'}</button> : <b className="up">✓ Saldado</b>}
-              <button className="icon" aria-label="Eliminar préstamo" onClick={() => confirm('¿Eliminar este préstamo?') && set((s) => ({ ...s, loans: s.loans.filter((x) => x.id !== l.id) }))}>🗑️</button>
+              <button className="icon" aria-label="Eliminar préstamo" onClick={() => confirm('¿Eliminar este préstamo?') && set((s) => ({ ...s, loans: s.loans.filter((x) => x.id !== l.id) }))}><Icon name="trash" /></button>
             </div>
           </Card>
         );
       })}
+      </div>
       {sheet?.kind === 'bank' && (
         <Sheet title="Préstamo bancario" onClose={() => setSheet(undefined)}
           fields={[

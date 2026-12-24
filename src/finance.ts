@@ -21,7 +21,9 @@ export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().to
 export const round = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 export const ymd = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const money = (n: number, cur: 'PEN' | 'USD' = 'PEN') =>
-  `${n < 0 ? '-' : ''}${cur === 'PEN' ? 'S/' : 'US$'} ${Math.abs(n).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  `${n < 0 ? '-' : ''}${cur === 'PEN' ? 'S/' : 'US$'}\u00a0${Math.abs(n).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+export const fmtDate = (date: string) => new Date(`${date}T12:00`).toLocaleDateString('es-PE', { day: 'numeric', month: 'short', year: 'numeric' });
 
 export function emptyData(): Data {
   const cats = [['Comida', '🍽️'], ['Pasaje', '🚌'], ['Gastos Hormiga', '🐜'], ['Servicios', '💡'], ['Salud', '💊'], ['Entretenimiento', '🎬'], ['Sueldo', '💼'], ['Otros', '📦']];
