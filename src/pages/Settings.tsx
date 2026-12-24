@@ -5,7 +5,7 @@ import { download, useStore } from '../store';
 import { Card, Sheet } from '../ui';
 
 export default function Settings() {
-  const { d, set, toast } = useStore();
+  const { d, set, toast, account } = useStore();
   const [adding, setAdding] = useState(false);
   const backup = () => download(`respaldo_nexfin_${ymd()}.json`, JSON.stringify({ ...d, geminiKey: '' }, null, 2), 'application/json');
 
@@ -24,6 +24,12 @@ export default function Settings() {
 
   return (
     <div className="cards">
+      {account && (
+        <Card title="Tu cuenta">
+          <p className="muted">{account.email}</p>
+          <button className="ghost" onClick={account.signOut}>Cerrar sesión</button>
+        </Card>
+      )}
       <Card title="Perfil">
         <label>Tu nombre<input value={d.name} onChange={(e) => set((s) => ({ ...s, name: e.target.value }))} /></label>
         <label>Tipo de cambio (S/ por US$)<input type="number" step="0.01" min={0} value={d.usdRate} onChange={(e) => set((s) => ({ ...s, usdRate: Number(e.target.value) }))} /></label>
@@ -41,7 +47,7 @@ export default function Settings() {
         <label>Clave API de Gemini (se guarda solo en este dispositivo)<input type="password" autoComplete="off" value={d.geminiKey} onChange={(e) => set((s) => ({ ...s, geminiKey: e.target.value.trim() }))} /></label>
       </Card>
       <Card title="Datos y respaldos">
-        <p className="muted">Tus datos viven en este dispositivo. Descarga una copia con frecuencia.</p>
+        <p className="muted">{account ? 'Tus datos se guardan en tu cuenta. Aun así, descarga una copia de vez en cuando.' : 'Tus datos viven en este dispositivo. Descarga una copia con frecuencia.'}</p>
         <button onClick={backup}>Descargar respaldo (JSON)</button>
         <button className="ghost" onClick={() => download(`movimientos_${ymd()}.csv`, '\ufeff' + toCSV(d), 'text/csv')}>Exportar a Excel (CSV)</button>
         <label className="file"><span><Icon name="upload" size={18} />Restaurar respaldo</span><input type="file" accept="application/json,.json" onChange={restore} /></label>

@@ -180,3 +180,8 @@ h1{font-size:18px;font-weight:700;letter-spacing:-.02em}
 /* Logo pequeño */
 .brand img{width:40px}.mark img{width:40px}
 @media(max-width:519px){.mark img{width:36px}h1{font-size:16px}}
+/* Inicio de sesión */
+.gate{min-height:100dvh;display:grid;place-items:center;padding:24px;text-align:center}
+.gate>div{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(100%,340px)}
+.gate img{width:88px}
+.gate button{width:100%;justify-content:center}

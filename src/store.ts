@@ -1,20 +1,21 @@
 import { createContext, useContext } from 'react';
 import { Data, emptyData, uid, Movement } from './finance';
 
-const KEY = 'nexfin_v1';
-export function load(): Data {
-  const raw = localStorage.getItem(KEY);
+export const KEY = 'nexfin_v1';
+export function load(key = KEY): Data {
+  const raw = localStorage.getItem(key);
   if (!raw) return emptyData();
   try { return { ...emptyData(), ...JSON.parse(raw) }; }
   catch {
     // Nunca se descarta información: se aparta una copia antes de empezar de cero.
-    localStorage.setItem(`${KEY}_danado_${Date.now()}`, raw);
+    localStorage.setItem(`${key}_danado_${Date.now()}`, raw);
     return emptyData();
   }
 }
-export const save = (d: Data) => localStorage.setItem(KEY, JSON.stringify(d));
+export const save = (d: Data, key = KEY) => localStorage.setItem(key, JSON.stringify(d));
 
-export interface Store { d: Data; set: (fn: (d: Data) => Data) => void; toast: (msg: string) => void }
+export interface Account { email: string; status: 'ok' | 'saving' | 'offline'; signOut: () => void }
+export interface Store { d: Data; set: (fn: (d: Data) => Data) => void; toast: (msg: string) => void; account?: Account }
 export const Ctx = createContext<Store>(null!);
 export const useStore = () => useContext(Ctx);
 

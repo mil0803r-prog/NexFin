@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Data } from './finance';
-import { Ctx, load, save } from './store';
+import { Account, Ctx } from './store';
 import { Icon, IconName } from './icons';
 import Home from './pages/Home';
 import Movements, { MovementSheet } from './pages/Movements';
@@ -21,19 +21,13 @@ type Page = keyof typeof PAGES;
 const GROUPS: [string, Page[]][] = [['General', ['inicio', 'movimientos', 'cuentas', 'inversiones']], ['Planificación', ['presupuesto', 'metas', 'prestamos', 'calendario']], ['Herramientas', ['stats', 'lia', 'ajustes']]];
 const fromHash = (): Page => (location.hash.slice(1) in PAGES ? (location.hash.slice(1) as Page) : 'inicio');
 
-export default function App() {
-  const [d, setData] = useState<Data>(load);
+export interface Props { d: Data; set: (fn: (d: Data) => Data) => void; msg: string; toast: (msg: string) => void; account?: Account }
+
+export default function App({ d, set, msg, toast, account }: Props) {
   const [page, setPage] = useState<Page>(fromHash);
   const [adding, setAdding] = useState(false);
   const [more, setMore] = useState(false);
-  const [msg, setMsg] = useState('');
-  const set = useCallback((fn: (d: Data) => Data) => setData(fn), []);
-  const toast = useCallback((m: string) => setMsg(m), []);
-
-  useEffect(() => { try { save(d); } catch { setMsg('No se pudo guardar: almacenamiento lleno.'); } }, [d]);
   useEffect(() => { const on = () => { setPage(fromHash()); setMore(false); scrollTo(0, 0); }; addEventListener('hashchange', on); return () => removeEventListener('hashchange', on); }, []);
-  useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(''), 3000); return () => clearTimeout(t); }, [msg]);
-  useEffect(() => { const on = () => setData(load()); addEventListener('storage', on); return () => removeEventListener('storage', on); }, []);
 
   const [, title, View] = PAGES[page];
   const link = (key: Page) => (
@@ -43,18 +37,18 @@ export default function App() {
   const hello = `${hour < 12 ? 'Buenos días' : hour < 19 ? 'Buenas tardes' : 'Buenas noches'}${d.name ? `, ${d.name}` : ''}`;
   const today = new Date().toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' });
   return (
-    <Ctx.Provider value={{ d, set, toast }}>
+    <Ctx.Provider value={{ d, set, toast, account }}>
       <aside>
         <div className="brand"><img src="./logo.svg" alt="Logo de NexFin" /><div><span>NexFin</span><small>Tu dinero en marcha</small></div></div>
         {GROUPS.map(([name, keys]) => <nav key={name} aria-label={name}><h3>{name}</h3>{keys.map(link)}</nav>)}
-        <p>Tus datos se guardan solo en este dispositivo.</p>
+        <p>{account ? account.email : 'Tus datos se guardan solo en este dispositivo.'}</p>
       </aside>
       <div className="page">
         <header className="top">
           <a className="mob mark" href="#inicio" aria-label="NexFin, inicio"><img src="./logo.svg" alt="" /></a>
           <div className="grow">
             <h1>{page === 'inicio' ? hello : title}</h1>
-            <small>{today}</small>
+            <small>{today}{account && account.status !== 'ok' ? (account.status === 'saving' ? ' · Guardando…' : ' · Sin conexión') : ''}</small>
           </div>
           <button className="desk" onClick={() => setAdding(true)}><Icon name="plus" />Nuevo movimiento</button>
           <a className="round mob" href="#ajustes" aria-label="Ajustes"><Icon name="sliders" /></a>
