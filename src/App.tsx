@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useSwipeDrawer } from './drawer';
 import { Data } from './finance';
 import { Account, Ctx } from './store';
 import { Icon, IconName } from './icons';
@@ -26,46 +27,38 @@ export interface Props { d: Data; set: (fn: (d: Data) => Data) => void; msg: str
 export default function App({ d, set, msg, toast, account }: Props) {
   const [page, setPage] = useState<Page>(fromHash);
   const [adding, setAdding] = useState(false);
-  const [more, setMore] = useState(false);
-  useEffect(() => { const on = () => { setPage(fromHash()); setMore(false); scrollTo(0, 0); }; addEventListener('hashchange', on); return () => removeEventListener('hashchange', on); }, []);
+  const [menu, setMenu] = useState(false);
+  const side = useRef<HTMLElement>(null);
+  useSwipeDrawer(side, menu, setMenu);
+  useEffect(() => { const on = () => { setPage(fromHash()); setMenu(false); scrollTo(0, 0); }; addEventListener('hashchange', on); return () => removeEventListener('hashchange', on); }, []);
 
   const [, title, View] = PAGES[page];
   const link = (key: Page) => (
-    <a key={key} href={`#${key}`} aria-current={page === key ? 'page' : undefined} onClick={() => setMore(false)}><Icon name={PAGES[key][0]} />{PAGES[key][1]}</a>
+    <a key={key} href={`#${key}`} aria-current={page === key ? 'page' : undefined} onClick={() => setMenu(false)}><Icon name={PAGES[key][0]} />{PAGES[key][1]}</a>
   );
   const hour = new Date().getHours();
   const hello = `${hour < 12 ? 'Buenos días' : hour < 19 ? 'Buenas tardes' : 'Buenas noches'}${d.name ? `, ${d.name}` : ''}`;
   const today = new Date().toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' });
   return (
     <Ctx.Provider value={{ d, set, toast, account }}>
-      <aside>
+      <aside ref={side} className={menu ? 'open' : undefined}>
         <div className="brand"><img src="./logo.svg" alt="Logo de NexFin" /><div><span>NexFin</span><small>Tu dinero en marcha</small></div></div>
         {GROUPS.map(([name, keys]) => <nav key={name} aria-label={name}><h3>{name}</h3>{keys.map(link)}</nav>)}
         <p>{account ? account.email : 'Tus datos se guardan solo en este dispositivo.'}</p>
       </aside>
       <div className="page">
         <header className="top">
-          <a className="mob mark" href="#inicio" aria-label="NexFin, inicio"><img src="./logo.svg" alt="" /></a>
+          <button className="round mob" aria-label="Abrir menú" aria-expanded={menu} onClick={() => setMenu(true)}><Icon name="menu" /></button>
           <div className="grow">
             <h1>{page === 'inicio' ? hello : title}</h1>
             <small>{today}{account && account.status !== 'ok' ? (account.status === 'saving' ? ' · Guardando…' : ' · Sin conexión') : ''}</small>
           </div>
           <button className="desk" onClick={() => setAdding(true)}><Icon name="plus" />Nuevo movimiento</button>
-          <a className="round mob" href="#ajustes" aria-label="Ajustes"><Icon name="sliders" /></a>
         </header>
         <main key={page}><View /></main>
       </div>
-      {more && (
-        <div className="scrim" onClick={() => setMore(false)}>
-          <div className="drawer" onClick={(e) => e.stopPropagation()}>{(['cuentas', 'presupuesto', 'metas', 'prestamos', 'calendario', 'stats', 'lia', 'ajustes'] as Page[]).map(link)}</div>
-        </div>
-      )}
-      <nav className="tabs" aria-label="Principal">
-        {link('inicio')}{link('movimientos')}
-        <button className="add" aria-label="Nuevo movimiento" onClick={() => { setMore(false); setAdding(true); }}><Icon name="plus" size={26} /></button>
-        {link('inversiones')}
-        <button className="tab" aria-expanded={more} onClick={() => setMore(!more)}><Icon name="more" />Más</button>
-      </nav>
+      {menu && <div className="veil" onClick={() => setMenu(false)} />}
+      <button className="fab mob" aria-label="Nuevo movimiento" onClick={() => setAdding(true)}><Icon name="plus" size={26} /></button>
       {adding && <MovementSheet onClose={() => setAdding(false)} />}
       {msg && <div className="toast" role="status">{msg}</div>}
     </Ctx.Provider>
