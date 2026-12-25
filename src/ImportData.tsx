@@ -1,12 +1,8 @@
 import { ChangeEvent, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { Data, fmtDate, importBackup, money } from './finance';
-import { applyRows, buildRows, Cell, Field, guessMapping, jsonTable, Mapping, parseDelimited, Sign, Table, toTable } from './importer';
+import { Data, importBackup } from './finance';
+import { applyRows, autoMapping, buildRows, Cell, jsonTable, parseDelimited, Table, toTable } from './importer';
 import { Icon } from './icons';
 import { useStore } from './store';
-
-const LABELS: Record<Field, string> = { date: 'Fecha', amount: 'Monto', income: 'Ingresos (columna aparte)', expense: 'Gastos (columna aparte)', type: 'Tipo', note: 'Descripción', category: 'Categoría', account: 'Cuenta', to: 'Cuenta destino' };
-const TYPES = { income: 'Ingreso', expense: 'Gasto', transfer: 'Transferencia', invest: 'Inversión', divest: 'Retiro de inversión' };
 
 async function read(file: File): Promise<{ backup: Data } | { table: Table }> {
   if (file.size > 10 * 1024 * 1024) throw new Error('El archivo pesa más de 10 MB.');
@@ -27,76 +23,46 @@ async function read(file: File): Promise<{ backup: Data } | { table: Table }> {
   return { table: jsonTable(raw) };
 }
 
+/** Un botón: se elige el archivo y se importa. Solo agrega, no repite y no cambia saldos. */
 export default function ImportData({ backup }: { backup: () => void }) {
   const { d, set, toast } = useStore();
-  const [file, setFile] = useState<{ name: string; table: Table } | null>(null);
-  const [map, setMap] = useState<Mapping>({});
-  const [sign, setSign] = useState<Sign>('auto');
-  const [account, setAccount] = useState('');
-  const [keep, setKeep] = useState(true);
+  const [undo, setUndo] = useState<{ before: Data; count: number } | null>(null);
 
   const pick = async (e: ChangeEvent<HTMLInputElement>) => {
-    const f = e.target.files?.[0];
+    const file = e.target.files?.[0];
     e.target.value = '';
-    if (!f) return;
+    if (!file) return;
     try {
-      const r = await read(f);
-      if ('table' in r) {
-        setFile({ name: f.name, table: r.table }); setMap(guessMapping(r.table.headers));
-        setSign('auto'); setAccount(d.accounts[0]?.id ?? ''); setKeep(true);
-        return;
+      const r = await read(file);
+      if ('backup' in r) {
+        // Un respaldo completo sí reemplaza todo: se pide confirmación.
+        if (!confirm(`Es un respaldo completo y reemplazará tus datos actuales (antes se descarga una copia). ¿Continuar?`)) return;
+        backup();
+        set((s) => ({ ...r.backup, geminiKey: s.geminiKey }));
+        return toast('✓ Respaldo restaurado');
       }
-      if (!confirm(`Es un respaldo con ${r.backup.movements.length} movimientos y ${r.backup.accounts.length} cuentas. Reemplazará los datos actuales (se descargará antes una copia). ¿Continuar?`)) return;
-      backup();
-      set((s) => ({ ...r.backup, geminiKey: s.geminiKey }));
-      toast('✓ Respaldo restaurado');
+      const { rows } = buildRows(r.table, autoMapping(r.table));
+      if (!rows.length) return toast('No encontré montos en ese archivo.');
+      const result = applyRows(d, rows, d.accounts[0]?.id ?? '', true);
+      if (!result.added) return toast('Todo eso ya estaba importado.');
+      set((s) => applyRows(s, rows, s.accounts[0]?.id ?? '', true).data);
+      setUndo({ before: d, count: result.added });
+      toast(`✓ ${result.added} movimientos importados`);
     } catch (err) { toast(err instanceof Error && !(err instanceof SyntaxError) ? err.message : 'No pude leer ese archivo.'); }
   };
 
-  const result = file ? buildRows(file.table, map, sign) : null;
-  const save = () => {
-    if (!result) return;
-    const r = applyRows(d, result.rows, account, keep);
-    if (r.added) { backup(); set((s) => applyRows(s, result.rows, account, keep).data); }
-    toast(r.added ? `✓ ${r.added} movimientos importados${r.repeated ? `, ${r.repeated} ya existían` : ''}` : 'Todo eso ya estaba importado.');
-    setFile(null);
+  const revert = () => {
+    if (!undo) return;
+    const { before } = undo, kept = new Set(before.movements.map((m) => m.id));
+    set((s) => ({ ...s, movements: s.movements.filter((m) => kept.has(m.id)), accounts: before.accounts, categories: before.categories }));
+    setUndo(null);
+    toast('Importación deshecha');
   };
 
   return (
     <>
-      <label className="file"><span><Icon name="upload" size={18} />Importar datos o restaurar respaldo</span><input type="file" accept=".xlsx,.xls,.csv,.tsv,.txt,.json" onChange={pick} /></label>
-      <small>Excel, CSV o JSON de otra app o de tu banco.</small>
-      {file && result && createPortal(
-        <div className="overlay" onClick={() => setFile(null)}>
-          <div className="sheet" role="dialog" aria-label="Importar datos" onClick={(e) => e.stopPropagation()}>
-            <header><h2>Importar datos</h2><button type="button" className="icon" aria-label="Cerrar" onClick={() => setFile(null)}><Icon name="close" /></button></header>
-            <div className="fields">
-              <p className="muted wide">{file.name}: revisa que cada dato salga de la columna correcta.</p>
-              <div className="wide">
-                <b>{result.rows.length} movimientos listos</b>{result.skipped > 0 && <small> · {result.skipped} filas sin fecha o monto se omiten</small>}
-                <ul className="preview">
-                  {result.rows.slice(0, 5).map((r, i) => <li key={i}><span>{fmtDate(r.date)} · {TYPES[r.type]}<small>{r.note || r.category}</small></span><b>{money(r.amount)}</b></li>)}
-                </ul>
-              </div>
-              {(Object.keys(LABELS) as Field[]).map((f) => (
-                <label key={f} className="half">{LABELS[f]}
-                  <select value={map[f] ?? ''} onChange={(e) => setMap((m) => ({ ...m, [f]: e.target.value === '' ? undefined : Number(e.target.value) }))}>
-                    <option value="">No hay</option>
-                    {file.table.headers.map((h, i) => <option key={i} value={i}>{h}</option>)}
-                  </select>
-                </label>
-              ))}
-              <label className="wide">Si el archivo no dice el tipo
-                <select value={sign} onChange={(e) => setSign(e.target.value as Sign)}><option value="auto">Decidir por el signo (sin signo: gasto)</option><option value="expense">Son gastos</option><option value="income">Son ingresos</option></select>
-              </label>
-              <label className="wide">Cuenta para las filas sin cuenta
-                <select value={account} onChange={(e) => setAccount(e.target.value)}>{d.accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select>
-              </label>
-              <label className="wide check"><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} />Mantener mis saldos actuales (importar solo como historial)</label>
-            </div>
-            <footer><button type="button" className="ghost" onClick={() => setFile(null)}>Cancelar</button><button type="button" disabled={!result.rows.length || !account} onClick={save}>Importar</button></footer>
-          </div>
-        </div>, document.body)}
+      <label className="file"><span><Icon name="upload" size={18} />Importar datos</span><input type="file" accept=".xlsx,.xls,.csv,.tsv,.txt,.json" onChange={pick} /></label>
+      {undo && <button className="ghost" onClick={revert}>Deshacer importación ({undo.count})</button>}
     </>
   );
 }

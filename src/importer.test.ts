@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { balance, emptyData, toCSV } from './finance';
-import { applyRows, buildRows, guessMapping, jsonTable, parseAmount, parseDate, parseDelimited, toTable } from './importer';
+import { applyRows, autoMapping, buildRows, guessMapping, jsonTable, parseAmount, parseDate, parseDelimited, toTable } from './importer';
 
 const read = (csv: string) => { const t = toTable(parseDelimited(csv)); return buildRows(t, guessMapping(t.headers)); };
 
@@ -18,6 +18,10 @@ describe('importar de otras apps', () => {
     expect(read('date,amount,description\n12/25/2026,-10,Taxi\n12/26/2026,40,Venta').rows.map((r) => [r.date, r.type])).toEqual([['2026-12-25', 'expense'], ['2026-12-26', 'income']]);
     const t = jsonTable({ transactions: [{ date: '2026-01-02', amount: 9, type: 'gasto', title: 'Pan' }] });
     expect(buildRows(t, guessMapping(t.headers)).rows[0]).toMatchObject({ type: 'expense', amount: 9, note: 'Pan' });
+  });
+  it('funciona sin títulos o sin columna de fecha', () => {
+    const bare = toTable(parseDelimited('Pan;3,50\nTaxi;12\nTotal;15,50'));
+    expect(buildRows(bare, autoMapping(bare), '2026-05-05').rows.map((r) => [r.note, r.amount, r.date])).toEqual([['Pan', 3.5, '2026-05-05'], ['Taxi', 12, '2026-05-05']]);
   });
   it('no duplica, crea cuentas y categorías, y puede conservar el saldo', () => {
     const { rows } = read('Fecha,Monto,Tipo,Categoria,Cuenta,Nota\n2026-01-01,5,gasto,Mascotas,Yape,pan\n2026-01-01,5,gasto,Mascotas,Yape,pan');

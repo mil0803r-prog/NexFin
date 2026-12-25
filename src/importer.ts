@@ -1,12 +1,11 @@
 // Lectura de archivos de otras apps (CSV, Excel, JSON) y su conversión a movimientos. Sin React.
-import { balance, Data, Movement, MovType, round, uid } from './finance';
+import { balance, Data, Movement, MovType, round, uid, ymd } from './finance';
 
 export type Cell = string | number | boolean | Date | null | undefined;
 export interface Table { headers: string[]; rows: Cell[][] }
 export const FIELDS = ['date', 'amount', 'income', 'expense', 'type', 'note', 'category', 'account', 'to'] as const;
 export type Field = (typeof FIELDS)[number];
 export type Mapping = Partial<Record<Field, number>>;
-export type Sign = 'auto' | 'expense' | 'income';
 export interface Row { type: MovType; amount: number; date: string; note: string; category: string; account: string; to: string }
 
 const MAX_ROWS = 20000;
@@ -58,18 +57,37 @@ export function guessMapping(headers: string[]): Mapping {
 
 /** Busca la fila de títulos: los extractos suelen traer texto antes. */
 export function toTable(data: Cell[][]): Table {
+  data = data.filter((r) => r.some((c) => String(c ?? '').trim()));
   if (!data.length) throw new Error('El archivo está vacío.');
   let head = 0, best = 0;
+  // Una fila con montos o fechas son datos, no títulos.
+  const isData = (r: Cell[]) => r.some((c) => typeof c === 'number' || c instanceof Date || parseAmount(c) !== null || parseDate(c) !== null);
   data.slice(0, 25).forEach((r, i) => {
+    if (isData(r)) return;
     const score = Object.keys(guessMapping(r.map((c) => String(c ?? '')))).length;
     if (score > best) { best = score; head = i; }
   });
   const width = Math.max(...data.slice(head, head + 50).map((r) => r.length));
-  const headers = Array.from({ length: width }, (_, i) => String(data[head][i] ?? '').trim() || `Columna ${i + 1}`);
-  const rows = data.slice(head + 1).filter((r) => r.some((c) => String(c ?? '').trim()));
+  // Sin ningún título reconocido y con números en la primera fila: el archivo no trae títulos.
+  const bare = !best && isData(data[0]);
+  const headers = Array.from({ length: width }, (_, i) => (bare ? '' : String(data[head][i] ?? '').trim()) || `Columna ${i + 1}`);
+  const rows = data.slice(bare ? 0 : head + 1);
   if (!rows.length) throw new Error('No encontré filas con datos.');
   if (rows.length > MAX_ROWS) throw new Error(`Son demasiadas filas (máximo ${MAX_ROWS}). Divide el archivo.`);
   return { headers, rows };
+}
+
+/** Reconoce las columnas por su título y, si faltan, por lo que contienen. */
+export function autoMapping(table: Table): Mapping {
+  const map = guessMapping(table.headers);
+  const sample = table.rows.slice(0, 100);
+  const free = () => table.headers.map((_, i) => i).filter((i) => !Object.values(map).includes(i));
+  const most = (i: number, ok: (c: Cell) => boolean) => sample.filter((r) => ok(r[i])).length > sample.length * 0.7;
+  const isDate = (c: Cell) => (typeof c === 'number' ? false : parseDate(c) !== null);
+  if (map.date === undefined) map.date = free().find((i) => most(i, isDate));
+  if (map.amount === undefined && map.income === undefined && map.expense === undefined) map.amount = free().find((i) => most(i, (c) => !isDate(c) && parseAmount(c) !== null));
+  if (map.note === undefined) map.note = free().find((i) => most(i, (c) => typeof c === 'string' && parseAmount(c) === null && !isDate(c)));
+  return map;
 }
 
 /** Un JSON de otra app: se usa la lista de objetos más larga que tenga. */
@@ -132,7 +150,8 @@ function kind(v: Cell): MovType | null {
 }
 
 /** `sign` dice qué es un monto positivo cuando el archivo no lo aclara. */
-export function buildRows(table: Table, map: Mapping, sign: Sign = 'auto'): { rows: Row[]; skipped: number } {
+/** Si el archivo no tiene columna de fecha, todo entra con la de `today`. */
+export function buildRows(table: Table, map: Mapping, today = ymd()): { rows: Row[]; skipped: number } {
   const at = (r: Cell[], f: Field) => (map[f] === undefined ? undefined : r[map[f]!]);
   // Si alguna fecha solo tiene sentido como mes/día, el archivo usa ese orden.
   const monthFirst = table.rows.some((r) => { const m = norm(at(r, 'date')).match(/^(\d{1,2})[-/.](\d{1,2})[-/.]/); return !!m && +m[2] > 12; });
@@ -142,7 +161,7 @@ export function buildRows(table: Table, map: Mapping, sign: Sign = 'auto'): { ro
   const rows: Row[] = [];
   let skipped = 0;
   for (const r of table.rows) {
-    const date = parseDate(at(r, 'date'), monthFirst);
+    const date = map.date === undefined ? today : parseDate(at(r, 'date'), monthFirst);
     const inc = Math.abs(parseAmount(at(r, 'income')) ?? 0), exp = Math.abs(parseAmount(at(r, 'expense')) ?? 0);
     const raw = parseAmount(at(r, 'amount'));
     let type = kind(at(r, 'type'));
@@ -151,10 +170,12 @@ export function buildRows(table: Table, map: Mapping, sign: Sign = 'auto'): { ro
     else if (exp && !inc) { amount = exp; type ??= 'expense'; }
     else {
       amount = Math.abs(raw ?? 0);
-      type ??= sign !== 'auto' && !signed ? sign : (raw ?? 0) < 0 ? 'expense' : signed ? 'income' : 'expense';
+      type ??= (raw ?? 0) < 0 ? 'expense' : signed ? 'income' : 'expense';
     }
     const to = text(at(r, 'to'));
-    if (!date || !amount || (type === 'transfer' && !to)) { skipped++; continue; }
+    // Las filas de totales no son movimientos.
+    const total = r.some((c) => /^(sub)?total|^saldo/.test(norm(c)));
+    if (!date || !amount || total || (type === 'transfer' && !to)) { skipped++; continue; }
     rows.push({ type, amount, date, note: text(at(r, 'note')), category: text(at(r, 'category')), account: text(at(r, 'account')), to: type === 'transfer' ? to : '' });
   }
   return { rows, skipped };
