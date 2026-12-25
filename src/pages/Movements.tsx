@@ -74,6 +74,7 @@ export function MovementList({ items }: { items: Movement[] }) {
 export default function Movements() {
   const { d } = useStore();
   const [q, setQ] = useState(''), [type, setType] = useState(''), [month, setMonth] = useState('');
+  const [adding, setAdding] = useState(false);
   const items = d.movements
     .filter((m) => (!type || m.type === type) && (!month || m.date.startsWith(month)))
     .filter((m) => `${m.note} ${d.categories.find((c) => c.id === m.categoryId)?.name ?? ''}`.toLowerCase().includes(q.toLowerCase()))
@@ -86,6 +87,8 @@ export default function Movements() {
         <div className="tile"><small>Gastos</small><b>{money(total('expense'))}</b></div>
         <div className="tile"><small>Registros</small><b>{items.length}</b></div>
       </div>
+      <button className="mob" onClick={() => setAdding(true)}><Icon name="plus" />Nuevo movimiento</button>
+      {adding && <MovementSheet onClose={() => setAdding(false)} />}
       <Card>
         <div className="filters">
           <label className="search"><Icon name="search" /><input aria-label="Buscar" placeholder="Buscar por nota o categoría" value={q} onChange={(e) => setQ(e.target.value)} /></label>

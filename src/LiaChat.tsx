@@ -15,6 +15,22 @@ export function listen(onText: (t: string) => void, onError: (m: string) => void
   r.start();
 }
 
+/** La cara de LIA: una asistente sonriente con audífonos y un destello. */
+const Face = () => (
+  <svg className="face" viewBox="0 0 64 64" aria-hidden="true">
+    <path d="M14 33v-4a18 18 0 0 1 36 0v4" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
+    <rect x="15" y="22" width="34" height="29" rx="14" fill="#fff" />
+    <rect x="8" y="30" width="8" height="14" rx="4" fill="#fff" />
+    <rect x="48" y="30" width="8" height="14" rx="4" fill="#fff" />
+    <ellipse cx="25.5" cy="35" rx="3" ry="4" fill="#c2410c" />
+    <ellipse cx="38.500" cy="35" rx="3" ry="4" fill="#c2410c" />
+    <path d="M26 43q6 5 12 0" fill="none" stroke="#c2410c" strokeWidth="3" strokeLinecap="round" />
+    <path d="M52 44q0 11-14 12" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" />
+    <circle cx="36" cy="56" r="3.5" fill="#fff" />
+    <path d="M52 4l2.5 6.5L61 13l-6.500 2.500L52 22l-2.500-6.500L43 13l6.500-2.500z" fill="#fff" />
+  </svg>
+);
+
 interface Msg { me: boolean; text: string; note?: string }
 
 async function answer(q: string, chat: Msg[], d: Data): Promise<string> {
@@ -87,10 +103,10 @@ export default function Lia() {
 
   return (
     <>
-      <button className="fab lia" aria-label="Asesora LIA" aria-expanded={open} onClick={() => setOpen(true)}><Icon name="chat" size={24} /><small>LIA</small></button>
+      <button className="fab lia" aria-label="Asesora LIA" aria-expanded={open} onClick={() => setOpen(true)}><Face /></button>
       <div className="overlay lia-wrap" hidden={!open} onClick={() => setOpen(false)}>
         <section className="sheet" role="dialog" aria-label="Asesora LIA" onClick={(e) => e.stopPropagation()}>
-          <header><div><h2>LIA</h2><small className="muted">{loadAi(user).key ? `OpenAI ${loadAi(user).model}: recibe tus datos` : d.geminiKey ? 'Con IA de Google: recibe tus datos' : 'Conoce tus datos y la app'}</small></div><button type="button" className="icon" aria-label="Cerrar" onClick={() => setOpen(false)}><Icon name="close" /></button></header>
+          <header><span className="avatar"><Face /></span><div className="grow"><h2>LIA</h2><small className="muted">{loadAi(user).key ? `OpenAI ${loadAi(user).model}: recibe tus datos` : d.geminiKey ? 'Con IA de Google: recibe tus datos' : 'Conoce tus datos y la app'}</small></div><button type="button" className="icon" aria-label="Cerrar" onClick={() => setOpen(false)}><Icon name="close" /></button></header>
           <div className="chat">
             <p className="bubble">Hola, soy LIA. Pregúntame por tus finanzas, cómo usar la app, o dime “gasté 15 en taxi”.</p>
             {chat.map((m, i) => <p key={i} className={`bubble ${m.me ? 'me' : ''}`}>{m.text}{m.note && <small>{m.note}</small>}</p>)}

@@ -23,7 +23,7 @@ export default function Accounts() {
           </Card>
         ))}
       </div>
-      <p className="muted">Para mover dinero entre cuentas usa + → Transferencia.</p>
+      <p className="muted">Para mover dinero entre cuentas usa «Transferir» en Inicio.</p>
       {edit && (
         <Sheet title={item ? 'Editar cuenta' : 'Nueva cuenta'} onClose={() => setEdit(undefined)}
           fields={[

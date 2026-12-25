@@ -12,7 +12,7 @@ const GUIDE: [RegExp, string][] = [
   [/nombre|perfil|tipo de cambio|dolar|pantalla completa/, 'Perfil: engranaje → Cuenta → Perfil. Ahí cambias tu nombre, el tipo de cambio y la pantalla completa.'],
   [/sesion|salir/, 'Cerrar sesión: engranaje → Cuenta → Sesión.'],
   [/frecuente|un toque/, 'Gastos frecuentes: en Inicio, un toque registra el gasto. Con "Editar" cambias nombre, monto y categoría.'],
-  [/transfer|mover dinero/, 'Transferencia: botón + → Transferencia, y eliges cuenta de origen y destino.'],
+  [/transfer|mover dinero/, 'Transferencia: en Inicio toca «Transferir» y eliges cuenta de origen y destino.'],
   [/prestamo|deuda|cuota/, 'Préstamos: en la sección Préstamos agregas uno bancario (cuota y plazo) o sin interés. "Pagar cuota" o "Abonar" lo descuenta de la cuenta que elijas.'],
   [/inver|accion|cripto|deposito|dividendo|simulador/, 'Inversiones: "+ Nueva inversión"; luego Comprar, Vender, Dividendo o Precio (en depósitos: Depositar y Retirar). Las cripto pueden actualizar precio solas y hay un simulador de interés compuesto.'],
   [/presupuesto|fijo|recurrente|semanal/, 'Presupuesto: pones tu ingreso semanal, gastos fijos (se marcan "Pagado" cada mes) y límites semanales por categoría.'],
@@ -20,7 +20,7 @@ const GUIDE: [RegExp, string][] = [
   [/cuenta|saldo|yape/, 'Cuentas: "+ Nueva cuenta" con su saldo actual; "Editar" para corregirlo.'],
   [/calendario|vencimiento/, 'Calendario: muestra movimientos y pagos por día; tocas un día para registrar.'],
   [/estadistica|informe|pdf|grafic/, 'Estadísticas: ingresos, gastos, ahorro, categorías y últimos 6 meses; el informe se puede imprimir o guardar en PDF.'],
-  [/movimiento|gasto|ingreso|anot|registr|editar|eliminar|voz|dict/, 'Movimientos: botón + para registrar; en Inicio puedes escribir o dictar "gasté 15 en taxi". En Movimientos buscas, filtras y tocas uno para editarlo o eliminarlo.'],
+  [/movimiento|gasto|ingreso|anot|registr|editar|eliminar|voz|dict/, 'Movimientos: en Inicio usa «Gasto» o «Ingreso» (en PC también «Nuevo movimiento»), o puedes escribir o dictar "gasté 15 en taxi". En Movimientos buscas, filtras y tocas uno para editarlo o eliminarlo.'],
   [/amigo|instal|celular|sincron/, 'NexFin funciona en celular y PC: cada persona entra con su Google, ve solo sus datos y se sincronizan. En el celular puedes "Agregar a pantalla de inicio".'],
 ];
 

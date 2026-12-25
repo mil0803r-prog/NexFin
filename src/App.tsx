@@ -61,7 +61,6 @@ export default function App({ d, set, msg, toast, account }: Props) {
         <main key={page}><View /></main>
       </div>
       {menu && <div className="veil" onClick={() => setMenu(false)} />}
-      {page !== 'ajustes' && <button className="fab mob" aria-label="Nuevo movimiento" onClick={() => setAdding(true)}><Icon name="plus" size={26} /></button>}
       <Lia />
       {adding && <MovementSheet onClose={() => setAdding(false)} />}
       {msg && <div className="toast" role="status">{msg}</div>}
