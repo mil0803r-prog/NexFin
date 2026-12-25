@@ -16,10 +16,10 @@ import Settings from './pages/Settings';
 const PAGES = {
   inicio: ['home', 'Inicio', Home], movimientos: ['swap', 'Movimientos', Movements], inversiones: ['trend', 'Inversiones', Investments], cuentas: ['wallet', 'Cuentas', Accounts],
   presupuesto: ['pie', 'Presupuesto', Budget], metas: ['target', 'Metas', Goals], prestamos: ['bank', 'Préstamos', Loans], calendario: ['calendar', 'Calendario', Calendar],
-  stats: ['bars', 'Estadísticas', Stats], lia: ['chat', 'Asesora LIA', Lia], ajustes: ['sliders', 'Ajustes', Settings],
+  stats: ['bars', 'Estadísticas', Stats], lia: ['chat', 'Asesora LIA', Lia], ajustes: ['gear', 'Ajustes', Settings],
 } satisfies Record<string, [IconName, string, () => import("react").JSX.Element]>;
 type Page = keyof typeof PAGES;
-const GROUPS: [string, Page[]][] = [['General', ['inicio', 'movimientos', 'cuentas', 'inversiones']], ['Planificación', ['presupuesto', 'metas', 'prestamos', 'calendario']], ['Herramientas', ['stats', 'lia', 'ajustes']]];
+const GROUPS: [string, Page[]][] = [['General', ['inicio', 'movimientos', 'cuentas', 'inversiones']], ['Planificación', ['presupuesto', 'metas', 'prestamos', 'calendario']], ['Herramientas', ['stats', 'lia']]];
 const fromHash = (): Page => (location.hash.slice(1) in PAGES ? (location.hash.slice(1) as Page) : 'inicio');
 
 export interface Props { d: Data; set: (fn: (d: Data) => Data) => void; msg: string; toast: (msg: string) => void; account?: Account }
@@ -44,7 +44,10 @@ export default function App({ d, set, msg, toast, account }: Props) {
       <aside ref={side} className={menu ? 'open' : undefined}>
         <div className="brand"><img src="./logo.svg" alt="Logo de NexFin" /><div><span>NexFin</span><small>Tu dinero en marcha</small></div></div>
         {GROUPS.map(([name, keys]) => <nav key={name} aria-label={name}><h3>{name}</h3>{keys.map(link)}</nav>)}
-        <p>{account ? account.email : 'Tus datos se guardan solo en este dispositivo.'}</p>
+        <div className="who">
+          <p>{account ? account.email : 'Tus datos se guardan solo en este dispositivo.'}</p>
+          <a href="#ajustes" aria-label="Ajustes" title="Ajustes" aria-current={page === 'ajustes' ? 'page' : undefined} onClick={() => setMenu(false)}><Icon name="gear" size={22} /></a>
+        </div>
       </aside>
       <div className="page">
         <header className="top">
@@ -58,7 +61,7 @@ export default function App({ d, set, msg, toast, account }: Props) {
         <main key={page}><View /></main>
       </div>
       {menu && <div className="veil" onClick={() => setMenu(false)} />}
-      <button className="fab mob" aria-label="Nuevo movimiento" onClick={() => setAdding(true)}><Icon name="plus" size={26} /></button>
+      {page !== 'ajustes' && <button className="fab mob" aria-label="Nuevo movimiento" onClick={() => setAdding(true)}><Icon name="plus" size={26} /></button>}
       {adding && <MovementSheet onClose={() => setAdding(false)} />}
       {msg && <div className="toast" role="status">{msg}</div>}
     </Ctx.Provider>

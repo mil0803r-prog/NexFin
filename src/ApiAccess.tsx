@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { supabase } from './cloud';
 import { SUPABASE_URL } from './config';
 import { useStore } from './store';
-import { Card } from './ui';
 
 const BASE = `${SUPABASE_URL}/functions/v1/nexfin`;
 
@@ -35,7 +34,7 @@ export default function ApiAccess() {
   const copy = (value: string) => navigator.clipboard.writeText(value).then(() => toast('✓ Copiado'), () => toast('Mantén pulsado el texto para copiarlo.'));
 
   return (
-    <Card title="API y MCP" sub="Conecta Claude u otras herramientas">
+    <>
       <p className="muted">Con tu clave se puede ver tus datos y agregar movimientos y préstamos. No puede editar ni borrar. No la compartas.</p>
       {key && (
         <>
@@ -48,6 +47,6 @@ export default function ApiAccess() {
       )}
       {!key && <button onClick={create}>{exists ? 'Crear una clave nueva' : 'Crear mi clave'}</button>}
       {exists && <button className="danger" onClick={revoke}>Quitar acceso</button>}
-    </Card>
+    </>
   );
 }

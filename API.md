@@ -1,6 +1,6 @@
 # API y MCP de NexFin
 
-Crea tu clave en la app: **Ajustes → API y MCP**. Permite leer y agregar, nunca editar ni borrar.
+Crea tu clave en la app: **el engranaje → API y MCP**. Permite leer y agregar, nunca editar ni borrar.
 Trátala como una contraseña; si se filtra, pulsa **Quitar acceso**.
 
 Base: `https://gitospxafaicygwxasxv.supabase.co/functions/v1/nexfin`
