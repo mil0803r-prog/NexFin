@@ -1,4 +1,4 @@
-import { ChangeEvent, useState } from 'react';
+import { ChangeEvent, useRef, useState } from 'react';
 import { Data, importBackup } from './finance';
 import { applyRows, autoMapping, buildRows, Cell, jsonTable, parseDelimited, Table, toTable } from './importer';
 import { Icon } from './icons';
@@ -6,19 +6,21 @@ import { useStore } from './store';
 
 async function read(file: File): Promise<{ backup: Data } | { table: Table }> {
   if (file.size > 10 * 1024 * 1024) throw new Error('El archivo pesa más de 10 MB.');
-  const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
-  if (ext === 'xlsx') {
+  // Se mira el contenido: en el celular el nombre no siempre trae la extensión correcta.
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const magic = String.fromCharCode(...bytes.slice(0, 4));
+  if (magic.startsWith('PK')) {
     const { readSheet } = await import('read-excel-file/browser');
     return { table: toTable((await readSheet(file)) as Cell[][]) };
   }
-  if (ext === 'xls') throw new Error('Es un Excel antiguo (.xls). Ábrelo y guárdalo como .xlsx o CSV.');
-  if (!['json', 'csv', 'tsv', 'txt'].includes(ext)) throw new Error('Puedo leer Excel (.xlsx), CSV, TXT y JSON. Las fotos y PDF no.');
-  const bytes = await file.arrayBuffer();
+  if (magic === '\xd0\xcf\x11\xe0') throw new Error('Es un Excel antiguo (.xls). Ábrelo y guárdalo como .xlsx o CSV.');
+  if (magic === '%PDF' || bytes.slice(0, 4000).includes(0)) throw new Error('Puedo leer Excel, CSV, TXT y JSON. Las fotos y PDF no.');
   let text: string;
   try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
   catch { text = new TextDecoder('windows-1252').decode(bytes); } // Excel en Windows
-  if (ext !== 'json') return { table: toTable(parseDelimited(text)) };
-  const raw = JSON.parse(text);
+  const json = /^\s*[[{]/.test(text.replace(/^\ufeff/, ''));
+  if (!json) return { table: toTable(parseDelimited(text)) };
+  const raw = JSON.parse(text.replace(/^\ufeff/, ''));
   if (raw?.app === 'Finanzas Mil' || (raw?.version === 1 && Array.isArray(raw.accounts))) return { backup: importBackup(raw) };
   return { table: jsonTable(raw) };
 }
@@ -26,6 +28,7 @@ async function read(file: File): Promise<{ backup: Data } | { table: Table }> {
 /** Un botón: se elige el archivo y se importa. Solo agrega, no repite y no cambia saldos. */
 export default function ImportData({ backup }: { backup: () => void }) {
   const { d, set, toast } = useStore();
+  const input = useRef<HTMLInputElement>(null);
   const [undo, setUndo] = useState<{ before: Data; count: number } | null>(null);
 
   const pick = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -47,7 +50,7 @@ export default function ImportData({ backup }: { backup: () => void }) {
       if (!result.added) return toast('Todo eso ya estaba importado.');
       set((s) => applyRows(s, rows, s.accounts[0]?.id ?? '', true).data);
       setUndo({ before: d, count: result.added });
-      toast(`✓ ${result.added} movimientos importados`);
+      toast(result.added === 1 ? '✓ 1 movimiento importado' : `✓ ${result.added} movimientos importados`);
     } catch (err) { toast(err instanceof Error && !(err instanceof SyntaxError) ? err.message : 'No pude leer ese archivo.'); }
   };
 
@@ -61,7 +64,9 @@ export default function ImportData({ backup }: { backup: () => void }) {
 
   return (
     <>
-      <label className="file"><span><Icon name="upload" size={18} />Importar datos</span><input type="file" accept=".xlsx,.xls,.csv,.tsv,.txt,.json" onChange={pick} /></label>
+      <button className="ghost" onClick={() => input.current?.click()}><Icon name="upload" size={18} />Importar datos</button>
+      {/* Sin "accept": algunos celulares dejaban en gris los archivos válidos. */}
+      <input ref={input} type="file" hidden onChange={pick} />
       {undo && <button className="ghost" onClick={revert}>Deshacer importación ({undo.count})</button>}
     </>
   );

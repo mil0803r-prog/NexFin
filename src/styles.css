@@ -135,8 +135,6 @@ input[type=file]{padding:8px}input[type=file]::file-selector-button{font:inherit
 .cap{display:inline-block;text-transform:none}.cap::first-letter{text-transform:uppercase}
 .card .tiles{gap:8px}.card .tile{padding:10px}.card .tile b{font-size:clamp(12px,3.3vw,15px)}
 .kpis b{font-size:clamp(11px,3.3vw,16px)}.tiles.two .tile b,.tiles.four .tile b{font-size:clamp(14px,4vw,18px)}
-.file{cursor:pointer;position:relative;background:var(--soft);border-radius:12px;min-height:46px;align-items:center;justify-content:center;color:var(--text);font-size:14px}
-.file span{display:flex;align-items:center;gap:8px}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}.file:focus-within{outline:2px solid var(--brand)}
 @media(min-width:760px){
   main>.hero{display:grid;grid-template-columns:1fr auto;column-gap:20px;row-gap:4px}
   main>.hero>*{grid-column:1;min-width:0}main>.hero>.bar{grid-column:1/-1;margin-top:8px}
