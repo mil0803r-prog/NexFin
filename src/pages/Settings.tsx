@@ -1,6 +1,7 @@
 import { Icon } from '../icons';
 import { useState } from 'react';
 import ImportData from '../ImportData';
+import ApiAccess from '../ApiAccess';
 import { emptyData, toCSV, uid, ymd } from '../finance';
 import { download, useStore } from '../store';
 import { Card, Sheet } from '../ui';
@@ -34,6 +35,7 @@ export default function Settings() {
       <Card title="Inteligencia artificial">
         <label>Clave API de Gemini (se guarda solo en este dispositivo)<input type="password" autoComplete="off" value={d.geminiKey} onChange={(e) => set((s) => ({ ...s, geminiKey: e.target.value.trim() }))} /></label>
       </Card>
+      {account && <ApiAccess />}
       <Card title="Datos y respaldos">
         <p className="muted">{account ? 'Tus datos se guardan en tu cuenta. Aun así, descarga una copia de vez en cuando.' : 'Tus datos viven en este dispositivo. Descarga una copia con frecuencia.'}</p>
         <button onClick={backup}>Descargar respaldo (JSON)</button>
