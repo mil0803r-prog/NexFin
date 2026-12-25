@@ -203,3 +203,5 @@ body:has(.welcome),body:has(.gate){padding:0}
 .group summary>.i:last-child{color:var(--muted);transition:transform .2s}
 .group details[open]>summary>.i:last-child{transform:rotate(90deg)}
 .group .body{display:flex;flex-direction:column;gap:14px;padding:2px 16px 18px}
+/* En móvil el menú mide lo que miden los nombres de las secciones; el correo no lo ensancha. */
+@media(max-width:999px){aside{width:max-content;max-width:82vw;padding-left:10px;padding-right:10px}aside>.who{contain:inline-size;padding-left:10px}aside a{padding-right:28px;white-space:nowrap}}
