@@ -6,7 +6,7 @@ export interface Table { headers: string[]; rows: Cell[][] }
 export const FIELDS = ['date', 'amount', 'income', 'expense', 'type', 'note', 'category', 'account', 'to'] as const;
 export type Field = (typeof FIELDS)[number];
 export type Mapping = Partial<Record<Field, number>>;
-export interface Row { type: MovType; amount: number; date: string; note: string; category: string; account: string; to: string }
+export interface Row { type: MovType; amount: number; date: string; note: string; category: string; account: string; to: string; investmentId?: string }
 
 const MAX_ROWS = 20000;
 const norm = (v: unknown) => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -203,7 +203,7 @@ export function applyRows(d: Data, rows: Row[], accountId: string, keepBalances:
   const added: Movement[] = [];
   let repeated = 0;
   for (const r of rows) {
-    const m = { type: r.type, amount: r.amount, date: r.date, note: r.note, categoryId: categoryFor(r.category, r.type), accountId: accountFor(r.account), toId: r.to ? accountFor(r.to) : '' };
+    const m = { type: r.type, amount: r.amount, date: r.date, note: r.note, categoryId: categoryFor(r.category, r.type), accountId: accountFor(r.account), toId: r.to ? accountFor(r.to) : '', ...(r.investmentId && { investmentId: r.investmentId }) };
     const k = key(m), left = existing.get(k) ?? 0;
     if (left) { existing.set(k, left - 1); repeated++; continue; }
     added.push({ ...m, id: uid() });
@@ -214,4 +214,83 @@ export function applyRows(d: Data, rows: Row[], accountId: string, keepBalances:
     data = { ...data, accounts: data.accounts.map((a) => ({ ...a, initial: round(a.initial + before(a.id) - balance(data, a.id)) })) };
   }
   return { data, added: added.length, repeated };
+}
+
+/** Lo que trae un archivo: un respaldo completo o filas de movimientos. */
+export type Source = { backup: Data } | { rows: Row[] };
+export interface Section { id: string; label: string; count: number }
+
+const BY_TYPE: [string, string, MovType[]][] = [['gastos', 'Gastos', ['expense']], ['ingresos', 'Ingresos', ['income']], ['otros', 'Transferencias e inversiones', ['transfer', 'invest', 'divest']]];
+const LISTS = [['goals', 'Metas'], ['loans', 'Préstamos'], ['investments', 'Inversiones'], ['fixed', 'Pagos fijos'], ['planned', 'Gastos planeados']] as const;
+
+export function sections(src: Source): Section[] {
+  const all: Section[] = 'rows' in src
+    ? BY_TYPE.map(([id, label, types]) => ({ id, label, count: src.rows.filter((r) => types.includes(r.type)).length }))
+    : [
+      { id: 'movements', label: 'Movimientos', count: src.backup.movements.length },
+      { id: 'accounts', label: 'Cuentas', count: src.backup.accounts.length },
+      { id: 'categories', label: 'Categorías', count: src.backup.categories.length },
+      ...LISTS.map(([id, label]) => ({ id, label, count: src.backup[id].length })),
+    ];
+  return all.filter((x) => x.count > 0);
+}
+
+/** Agrega al estado actual solo lo marcado, sin repetir ni borrar nada. */
+export function importSelected(d: Data, src: Source, picked: Set<string>): { data: Data; added: number } {
+  if ('rows' in src) {
+    const types = new Set(BY_TYPE.filter(([id]) => picked.has(id)).flatMap((x) => x[2]));
+    const r = applyRows(d, src.rows.filter((x) => types.has(x.type)), d.accounts[0]?.id ?? '', true);
+    return { data: r.data, added: r.added };
+  }
+  const file = src.backup;
+  let added = 0;
+  let data: Data = { ...d, accounts: [...d.accounts], categories: [...d.categories] };
+  if (picked.has('accounts')) {
+    for (const a of file.accounts) {
+      // Si no se traen los movimientos, la cuenta entra con el saldo que tenía.
+      const initial = picked.has('movements') ? a.initial : balance(file, a.id);
+      const i = data.accounts.findIndex((x) => norm(x.name) === norm(a.name));
+      if (i < 0) { data.accounts.push({ ...a, id: data.accounts.some((x) => x.id === a.id) ? uid() : a.id, initial }); added++; }
+      else if (!data.accounts[i].initial && !d.movements.some((m) => m.accountId === data.accounts[i].id || m.toId === data.accounts[i].id) && initial) {
+        data.accounts[i] = { ...data.accounts[i], initial }; added++;
+      }
+    }
+  }
+  if (picked.has('categories')) {
+    for (const c of file.categories) {
+      if (data.categories.some((x) => norm(x.name) === norm(c.name))) continue;
+      data.categories.push(c); added++;
+    }
+  }
+  if (picked.has('movements')) {
+    const name = (id: string) => file.accounts.find((a) => a.id === id)?.name ?? '';
+    const known = (n: string) => (data.accounts.some((a) => norm(a.name) === norm(n)) ? n : '');
+    const rows = file.movements
+      // Una transferencia sin sus dos cuentas movería mal la plata.
+      .filter((m) => m.type !== 'transfer' || (known(name(m.accountId)) && known(name(m.toId))))
+      .map((m): Row => ({
+        type: m.type, amount: m.amount, date: m.date, note: m.note, investmentId: m.investmentId,
+        category: file.categories.find((c) => c.id === m.categoryId)?.name ?? '',
+        account: known(name(m.accountId)), to: m.type === 'transfer' ? name(m.toId) : '',
+      }));
+    const r = applyRows(data, rows, data.accounts[0]?.id ?? '', !picked.has('accounts'));
+    data = r.data; added += r.added;
+  }
+  const merge = <T extends { id: string }>(mine: T[], theirs: T[], key: (x: T) => string) => {
+    const fresh = theirs.filter((t) => !mine.some((m) => m.id === t.id || norm(key(m)) === norm(key(t))));
+    added += fresh.length;
+    return [...mine, ...fresh];
+  };
+  if (picked.has('goals')) data.goals = merge(data.goals, file.goals, (x) => `${x.name}|${x.target}`);
+  if (picked.has('loans')) data.loans = merge(data.loans, file.loans, (x) => `${x.lender}|${x.principal}|${x.start}`);
+  if (picked.has('investments')) data.investments = merge(data.investments, file.investments, (x) => x.name);
+  if (picked.has('fixed')) data.fixed = merge(data.fixed, file.fixed, (x) => `${x.name}|${x.amount}`);
+  if (picked.has('planned')) {
+    const theirs = file.planned.map((p) => {
+      const n = file.categories.find((c) => c.id === p.categoryId)?.name ?? '';
+      return { ...p, categoryId: data.categories.find((c) => norm(c.name) === norm(n))?.id ?? p.categoryId };
+    });
+    data.planned = merge(data.planned, theirs, (x) => `${x.name}|${x.amount}`);
+  }
+  return { data, added };
 }

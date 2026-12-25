@@ -38,7 +38,7 @@ export default function Settings() {
         <p className="muted">{account ? 'Tus datos se guardan en tu cuenta. Aun así, descarga una copia de vez en cuando.' : 'Tus datos viven en este dispositivo. Descarga una copia con frecuencia.'}</p>
         <button onClick={backup}>Descargar respaldo (JSON)</button>
         <button className="ghost" onClick={() => download(`movimientos_${ymd()}.csv`, '\ufeff' + toCSV(d), 'text/csv')}>Exportar a Excel (CSV)</button>
-        <ImportData backup={backup} />
+        <ImportData />
         <button className="danger" onClick={() => {
           if (prompt('Esto borra todo. Escribe BORRAR para confirmar.') !== 'BORRAR') return;
           backup(); set(() => emptyData()); toast('Datos borrados');

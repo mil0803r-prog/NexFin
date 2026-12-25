@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { balance, emptyData, toCSV } from './finance';
-import { applyRows, autoMapping, buildRows, guessMapping, jsonTable, parseAmount, parseDate, parseDelimited, toTable } from './importer';
+import { applyRows, autoMapping, buildRows, guessMapping, jsonTable, parseAmount, parseDate, parseDelimited, sections, importSelected, toTable } from './importer';
 
 const read = (csv: string) => { const t = toTable(parseDelimited(csv)); return buildRows(t, guessMapping(t.headers)); };
 
@@ -30,5 +30,21 @@ describe('importar de otras apps', () => {
     expect([first.added, balance(first.data, yape.id), first.data.categories.some((c) => c.name === 'Mascotas')]).toEqual([2, 0, true]);
     expect(applyRows(first.data, rows, 'efectivo', false)).toMatchObject({ added: 0, repeated: 2 });
     expect(applyRows(first.data, read(toCSV(first.data)).rows, 'efectivo', false).added).toBe(0);
+  });
+  it('importa solo las secciones marcadas', () => {
+    const file = emptyData();
+    file.accounts.push({ id: 'b', name: 'BCP', type: 'Banco', initial: 100, color: '' });
+    file.movements = [{ id: 'm', type: 'expense', amount: 30, categoryId: 'comida', accountId: 'b', toId: '', date: '2026-01-01', note: 'x' }];
+    file.goals = [{ id: 'g', name: 'Viaje', target: 500, current: 0, deadline: '', priority: 'media' }];
+    expect(sections({ backup: file }).map((s) => s.id)).toEqual(['movements', 'accounts', 'categories', 'goals']);
+    const goals = importSelected(emptyData(), { backup: file }, new Set(['goals'])).data;
+    expect([goals.goals.length, goals.movements.length, goals.accounts.length]).toEqual([1, 0, 1]);
+    const acc = importSelected(emptyData(), { backup: file }, new Set(['accounts'])).data;
+    expect([balance(acc, 'b'), acc.movements.length]).toEqual([70, 0]);
+    const all = importSelected(emptyData(), { backup: file }, new Set(['accounts', 'movements', 'goals']));
+    expect([balance(all.data, 'b'), all.data.movements.length]).toEqual([70, 1]);
+    expect(importSelected(all.data, { backup: file }, new Set(['accounts', 'movements', 'goals'])).added).toBe(0);
+    const only = importSelected(emptyData(), { backup: file }, new Set(['movements'])).data;
+    expect([only.accounts.length, balance(only, 'efectivo'), only.movements.length]).toEqual([1, 0, 1]);
   });
 });

@@ -183,3 +183,7 @@ h1{font-size:18px;font-weight:700;letter-spacing:-.02em}
 body:has(.welcome),body:has(.gate){padding:0}
 /* Que deslizar para abrir el menú no haga retroceder la página (donde el navegador lo permite). */
 @media(max-width:999px){html,body{overscroll-behavior-x:none}}
+/* Elegir qué importar */
+.fields label.pick{flex-direction:row;align-items:center;gap:12px;min-height:52px;padding:0 14px;border:1px solid var(--line);border-radius:14px;color:var(--text);font-size:15px;cursor:pointer}
+.fields label.pick input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--accent)}.fields label.pick span{flex:1}
+.sheet>footer button:only-child{flex:1;justify-content:center}
