@@ -1,0 +1,89 @@
+import { FormEvent, useEffect, useRef, useState } from 'react';
+import { Data, money, parseEntry, ymd } from './finance';
+import { Icon } from './icons';
+import { instructions, localAnswer } from './lia';
+import { addMovement, useStore } from './store';
+
+export function listen(onText: (t: string) => void, onError: (m: string) => void) {
+  const SR = (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition;
+  if (!SR) return onError('Este navegador no permite dictado por voz.');
+  const r = new SR();
+  r.lang = 'es-PE';
+  r.onresult = (e: any) => onText(e.results[0][0].transcript);
+  r.onerror = () => onError('No se pudo usar el micrófono.');
+  r.start();
+}
+
+interface Msg { me: boolean; text: string }
+
+async function answer(q: string, chat: Msg[], d: Data): Promise<string> {
+  if (!d.geminiKey) return localAnswer(q, d);
+  const turns = [...chat.slice(-8), { me: true, text: q }].map((m) => ({ role: m.me ? 'user' : 'model', parts: [{ text: m.text }] }));
+  const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': d.geminiKey },
+    body: JSON.stringify({ systemInstruction: { parts: [{ text: instructions(d) }] }, contents: turns }),
+  });
+  if (!res.ok) return `Gemini respondió con error ${res.status}. Revisa tu clave.\n\n${localAnswer(q, d)}`;
+  return (await res.json()).candidates?.[0]?.content?.parts?.[0]?.text ?? localAnswer(q, d);
+}
+
+/** Botón flotante de la asesora. El panel queda montado para no perder la conversación. */
+export default function Lia() {
+  const { d, set, toast } = useStore();
+  const [open, setOpen] = useState(false);
+  const [chat, setChat] = useState<Msg[]>([]);
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const end = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (open) end.current?.scrollIntoView({ block: 'nearest' }); }, [chat, busy, open]);
+  useEffect(() => {
+    const close = () => setOpen(false);
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && close();
+    addEventListener('hashchange', close);
+    addEventListener('keydown', esc);
+    return () => { removeEventListener('hashchange', close); removeEventListener('keydown', esc); };
+  }, []);
+
+  const say = (me: boolean, t: string) => setChat((c) => [...c, { me, text: t }]);
+  const send = async (q: string) => {
+    if (!q.trim() || busy) return;
+    setText('');
+    say(true, q);
+    const p = /(gast[eé]|pagu[eé]|compr[eé]|recib[ií]|cobr[eé])/i.test(q) && !q.includes('?') ? parseEntry(q, d) : null;
+    if (p && p.amount > 0) {
+      const what = `${p.type === 'income' ? 'ingreso' : 'gasto'} de ${money(p.amount)}`;
+      if (!confirm(`¿Registrar ${what}?`)) return say(false, 'No registré nada.');
+      set((s) => addMovement(s, { ...p, accountId: s.accounts[0]?.id ?? '', toId: '', date: ymd() }));
+      return say(false, `Registrado: ${what}.`);
+    }
+    setBusy(true);
+    say(false, await answer(q, chat, d).catch(() => `Sin conexión con Gemini.\n\n${localAnswer(q, d)}`));
+    setBusy(false);
+  };
+
+  return (
+    <>
+      <button className="fab lia" aria-label="Asesora LIA" aria-expanded={open} onClick={() => setOpen(true)}><Icon name="chat" size={24} /><small>LIA</small></button>
+      <div className="overlay lia-wrap" hidden={!open} onClick={() => setOpen(false)}>
+        <section className="sheet" role="dialog" aria-label="Asesora LIA" onClick={(e) => e.stopPropagation()}>
+          <header><div><h2>LIA</h2><small className="muted">{d.geminiKey ? 'Con IA de Google: recibe tus datos' : 'Conoce tus datos y la app'}</small></div><button type="button" className="icon" aria-label="Cerrar" onClick={() => setOpen(false)}><Icon name="close" /></button></header>
+          <div className="chat">
+            <p className="bubble">Hola, soy LIA. Pregúntame por tus finanzas, cómo usar la app, o dime “gasté 15 en taxi”.</p>
+            {chat.map((m, i) => <p key={i} className={`bubble ${m.me ? 'me' : ''}`}>{m.text}</p>)}
+            {busy && <p className="bubble">Analizando…</p>}
+            <div ref={end} />
+          </div>
+          <footer>
+            <div className="hints">{['¿Cuánto tengo?', '¿En qué gasto más?', '¿Qué me falta pagar?', '¿Cómo importo mis datos?'].map((h) => <button key={h} type="button" className="ghost" onClick={() => send(h)}>{h}</button>)}</div>
+            <form className="row" onSubmit={(e: FormEvent) => { e.preventDefault(); send(text); }}>
+              <input aria-label="Mensaje" placeholder="Escribe o habla…" value={text} onChange={(e) => setText(e.target.value)} />
+              <button type="button" className="ghost" aria-label="Hablar" onClick={() => listen(send, toast)}><Icon name="mic" /></button>
+              <button type="submit" aria-label="Enviar"><Icon name="send" /></button>
+            </form>
+          </footer>
+        </section>
+      </div>
+    </>
+  );
+}

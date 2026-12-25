@@ -10,16 +10,16 @@ import Accounts from './pages/Accounts';
 import Loans from './pages/Loans';
 import { Budget, Goals } from './pages/Plan';
 import { Calendar, Stats } from './pages/Insights';
-import Lia from './pages/Lia';
+import Lia from './LiaChat';
 import Settings from './pages/Settings';
 
 const PAGES = {
   inicio: ['home', 'Inicio', Home], movimientos: ['swap', 'Movimientos', Movements], inversiones: ['trend', 'Inversiones', Investments], cuentas: ['wallet', 'Cuentas', Accounts],
   presupuesto: ['pie', 'Presupuesto', Budget], metas: ['target', 'Metas', Goals], prestamos: ['bank', 'Préstamos', Loans], calendario: ['calendar', 'Calendario', Calendar],
-  stats: ['bars', 'Estadísticas', Stats], lia: ['chat', 'Asesora LIA', Lia], ajustes: ['gear', 'Ajustes', Settings],
+  stats: ['bars', 'Estadísticas', Stats], ajustes: ['gear', 'Ajustes', Settings],
 } satisfies Record<string, [IconName, string, () => import("react").JSX.Element]>;
 type Page = keyof typeof PAGES;
-const GROUPS: [string, Page[]][] = [['General', ['inicio', 'movimientos', 'cuentas', 'inversiones']], ['Planificación', ['presupuesto', 'metas', 'prestamos', 'calendario']], ['Herramientas', ['stats', 'lia']]];
+const GROUPS: [string, Page[]][] = [['General', ['inicio', 'movimientos', 'cuentas', 'inversiones']], ['Planificación', ['presupuesto', 'metas', 'prestamos', 'calendario']], ['Herramientas', ['stats']]];
 const fromHash = (): Page => (location.hash.slice(1) in PAGES ? (location.hash.slice(1) as Page) : 'inicio');
 
 export interface Props { d: Data; set: (fn: (d: Data) => Data) => void; msg: string; toast: (msg: string) => void; account?: Account }
@@ -62,6 +62,7 @@ export default function App({ d, set, msg, toast, account }: Props) {
       </div>
       {menu && <div className="veil" onClick={() => setMenu(false)} />}
       {page !== 'ajustes' && <button className="fab mob" aria-label="Nuevo movimiento" onClick={() => setAdding(true)}><Icon name="plus" size={26} /></button>}
+      <Lia />
       {adding && <MovementSheet onClose={() => setAdding(false)} />}
       {msg && <div className="toast" role="status">{msg}</div>}
     </Ctx.Provider>

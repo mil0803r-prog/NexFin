@@ -205,3 +205,17 @@ body:has(.welcome),body:has(.gate){padding:0}
 .group .body{display:flex;flex-direction:column;gap:14px;padding:2px 16px 18px}
 /* En móvil el menú mide lo que miden los nombres de las secciones; el correo no lo ensancha. */
 @media(max-width:999px){aside{width:max-content;max-width:82vw;padding-left:10px;padding-right:10px}aside>.who{contain:inline-size;padding-left:10px}aside a{padding-right:28px;white-space:nowrap}}
+/* LIA: botón flotante (sobre el +) y su panel de conversación. */
+.fab.lia{flex-direction:column;gap:0;bottom:calc(88px + env(safe-area-inset-bottom));background:var(--card);color:var(--ink);border:2px solid var(--accent)}
+.fab.lia small{font-size:10px;font-weight:800;line-height:1}
+.lia-wrap[hidden]{display:none}
+.lia-wrap .sheet{height:85dvh}
+.lia-wrap .chat{flex:1;height:auto;min-height:0;padding:4px 16px 8px}
+.lia-wrap .bubble{white-space:pre-line;overflow-wrap:anywhere}
+.lia-wrap .sheet>footer{flex-direction:column}
+.lia-wrap .sheet>footer button{min-height:44px;flex:none}
+.hints{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.hints button{white-space:nowrap;font-size:13px}
+.settings{padding-bottom:90px}
+@media(max-width:999px){.page main{padding-bottom:170px}}
+@media(min-width:1000px){.fab.lia{bottom:24px;right:24px}.lia-wrap{align-items:flex-end;justify-content:flex-end;background:transparent;padding:24px}.lia-wrap .sheet{max-width:400px;height:min(640px,calc(100dvh - 48px))}}
+.fab.lia[aria-expanded=true]{visibility:hidden}

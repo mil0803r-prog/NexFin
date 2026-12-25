@@ -4,7 +4,7 @@ import { addMovement, upsert, useStore } from '../store';
 import { Amount, Bar, Card, Columns, Empty, Line, Sheet } from '../ui';
 import { Icon, IconName, iconFor } from '../icons';
 import { MovementList, MovementSheet } from './Movements';
-import { listen } from './Lia';
+import { listen } from '../LiaChat';
 
 export default function Home() {
   const { d, set, toast } = useStore();

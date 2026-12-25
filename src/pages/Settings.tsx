@@ -48,7 +48,7 @@ export default function Settings() {
         </Section>
       </Group>
       <Group title="Conexiones">
-        <Section icon="chat" title="Inteligencia artificial" sub="Clave de Gemini para LIA">
+        <Section icon="chat" title="Inteligencia artificial" sub="Con tu clave, LIA envía tus datos a Google">
           <label>Clave API de Gemini (se guarda solo en este dispositivo)<input type="password" autoComplete="off" value={d.geminiKey} onChange={(e) => set((s) => ({ ...s, geminiKey: e.target.value.trim() }))} /></label>
         </Section>
         {account && (
