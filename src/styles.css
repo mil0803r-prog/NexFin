@@ -225,3 +225,9 @@ body:has(.welcome),body:has(.gate){padding:0}
 .bubble small{display:block;margin-top:6px;font-size:11px;color:var(--muted)}
 .settings .meter>div{gap:10px;align-items:flex-start}.settings .meter span{min-width:0;overflow-wrap:anywhere}.settings .meter span small{display:block;color:var(--muted);font-size:11px}
 .settings .row>label{min-width:0}
+/* Color propio de cada préstamo. */
+.loan{min-width:0}.loan>.card{border-top:6px solid var(--brand)}
+.loan .tag{background:var(--tint);color:var(--ink)}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.swatches button{width:30px;height:30px;min-height:0;padding:0;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line)}
+.swatches button[aria-checked=true]{box-shadow:0 0 0 2px var(--text)}

@@ -6,7 +6,8 @@ export interface Movement { id: string; type: MovType; amount: number; categoryI
 export interface Goal { id: string; name: string; target: number; current: number; deadline: string; priority: 'baja' | 'media' | 'alta' }
 export interface Loan { id: string; kind: 'bank' | 'friend'; lender: string; principal: number; months: number; fee: number; start: string; paidInstallments: number; repaid: number; note: string;
   /** Préstamo personal con interés: total a devolver. */
-  total?: number; payments?: LoanPayment[] }
+  total?: number; payments?: LoanPayment[];
+  color?: string }
 export interface LoanPayment { id: string; date: string; amount: number }
 export interface Fixed { id: string; name: string; amount: number; day: number; paidMonth: string }
 export interface Planned { id: string; name: string; amount: number; categoryId: string }

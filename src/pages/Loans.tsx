@@ -1,8 +1,10 @@
 import { Icon } from '../icons';
-import { useState } from 'react';
+import { CSSProperties, useState } from 'react';
 import { Loan, fmtDate, loanHistory, loanInfo, money, round, uid, ymd } from '../finance';
 import { addMovement, upsert, useStore } from '../store';
 import { Amount, Bar, Card, Empty, Sheet } from '../ui';
+
+const COLORS: [string, string][] = [['#ea580c', 'Naranja'], ['#2563eb', 'Azul'], ['#15803d', 'Verde'], ['#7c3aed', 'Morado'], ['#dc2626', 'Rojo'], ['#0f766e', 'Turquesa'], ['#db2777', 'Rosado'], ['#1f2937', 'Negro']];
 
 export default function Loans() {
   const { d, set, toast } = useStore();
@@ -49,8 +51,10 @@ export default function Loans() {
       <div className="cards">
       {shown.map((l) => {
         const i = loanInfo(l), next = i.schedule.find((c) => !c.paid), history = loanHistory(l);
+        const color = l.color ?? COLORS[0][0];
         return (
-          <Card key={l.id} title={l.lender} sub={l.kind === 'bank' ? `Banco · ${l.paidInstallments} de ${l.months} cuotas` : 'Personal'} action={<span className="tag">{money(l.principal)}</span>}>
+          <div key={l.id} className="loan" style={{ '--brand': color, '--accent': color, '--ink': color, '--tint': `${color}14` } as CSSProperties}>
+          <Card title={l.lender} sub={l.kind === 'bank' ? `Banco · ${l.paidInstallments} de ${l.months} cuotas` : 'Personal'} action={<span className="tag">{money(l.principal)}</span>}>
             <Bar value={(i.paid / (i.total || 1)) * 100} />
             <div className="tiles"><div className="tile"><small>Pagado</small><b className="up">{money(i.paid)}</b></div><div className="tile"><small>Falta</small><b>{money(i.pending)}</b></div><div className="tile"><small>Interés</small><b>{money(i.interest)}</b></div></div>
             {i.interest > 0 && <p className="muted">Interés pagado {money(i.interestPaid)} · por pagar {money(i.interestPending)} · total a devolver {money(i.total)}</p>}
@@ -64,11 +68,15 @@ export default function Loans() {
               </ul>
             </details>
             {i.schedule.length > 0 && <details><summary>Cronograma</summary><ul className="plain">{i.schedule.map((c) => <li key={c.n}><div><b>Cuota {c.n}</b><small>{fmtDate(c.date)} · interés {money(c.interest)}</small></div><strong>{money(c.amount)}</strong><span className={c.paid ? 'up' : 'muted'}>{c.paid ? 'Pagada' : 'Pendiente'}</span></li>)}</ul></details>}
+            <div className="swatches" role="radiogroup" aria-label={`Color de ${l.lender}`}>
+              {COLORS.map(([value, name]) => <button key={value} type="button" role="radio" aria-checked={color === value} aria-label={name} style={{ background: value }} onClick={() => set((s) => ({ ...s, loans: upsert(s.loans, { ...l, color: value }) }))} />)}
+            </div>
             <div className="row between">
               {i.pending > 0 ? <button onClick={() => setSheet({ kind: 'pay', loan: l })}>{l.kind === 'bank' ? 'Pagar cuota' : 'Abonar'}</button> : <b className="up">✓ Saldado</b>}
               <button className="icon" aria-label="Eliminar préstamo" onClick={() => confirm('¿Eliminar este préstamo y su historial?') && set((s) => ({ ...s, loans: s.loans.filter((x) => x.id !== l.id) }))}><Icon name="trash" /></button>
             </div>
           </Card>
+          </div>
         );
       })}
       </div>
