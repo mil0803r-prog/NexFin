@@ -4,7 +4,10 @@ export interface Account { id: string; name: string; type: 'Banco' | 'Digital' |
 export interface Category { id: string; name: string; icon: string }
 export interface Movement { id: string; type: MovType; amount: number; categoryId: string; accountId: string; toId: string; date: string; note: string; investmentId?: string }
 export interface Goal { id: string; name: string; target: number; current: number; deadline: string; priority: 'baja' | 'media' | 'alta' }
-export interface Loan { id: string; kind: 'bank' | 'friend'; lender: string; principal: number; months: number; fee: number; start: string; paidInstallments: number; repaid: number; note: string }
+export interface Loan { id: string; kind: 'bank' | 'friend'; lender: string; principal: number; months: number; fee: number; start: string; paidInstallments: number; repaid: number; note: string;
+  /** Préstamo personal con interés: total a devolver. */
+  total?: number; payments?: LoanPayment[] }
+export interface LoanPayment { id: string; date: string; amount: number }
 export interface Fixed { id: string; name: string; amount: number; day: number; paidMonth: string }
 export interface Planned { id: string; name: string; amount: number; categoryId: string }
 export interface Quick { id: string; label: string; amount: number; icon: string; categoryId: string }
@@ -95,12 +98,41 @@ export function addMonths(date: string, n: number) {
   const last = new Date(y, m - 1 + n + 1, 0).getDate();
   return ymd(new Date(y, m - 1 + n, Math.min(day, last)));
 }
+/** Tasa mensual que explica una cuota fija (sistema francés). 0 si no hay interés. */
+function monthlyRate(principal: number, fee: number, months: number) {
+  if (!(principal > 0) || fee * months <= principal + 0.005) return 0;
+  let low = 0, high = 1;
+  for (let i = 0; i < 60; i++) {
+    const r = (low + high) / 2;
+    if ((fee * (1 - Math.pow(1 + r, -months))) / r > principal) low = r; else high = r;
+  }
+  return (low + high) / 2;
+}
+
+/** El interés de cada cuota es una estimación a partir del monto, la cuota y el plazo. */
 export function loanInfo(l: Loan) {
-  if (l.kind === 'friend') return { total: l.principal, paid: round(l.repaid), pending: round(Math.max(0, l.principal - l.repaid)), interest: 0, schedule: [] };
-  const total = round(l.fee * l.months);
-  const schedule = Array.from({ length: l.months }, (_, i) => ({ n: i + 1, date: addMonths(l.start, i), amount: l.fee, paid: i < l.paidInstallments }));
-  const paid = round(l.fee * l.paidInstallments);
-  return { total, paid, pending: round(total - paid), interest: round(total - l.principal), schedule };
+  if (l.kind === 'friend') {
+    const total = l.total || l.principal, paid = round(l.repaid), interest = round(Math.max(0, total - l.principal));
+    const interestPaid = round(total ? interest * Math.min(1, paid / total) : 0);
+    return { total, paid, pending: round(Math.max(0, total - paid)), interest, interestPaid, interestPending: round(interest - interestPaid), schedule: [] };
+  }
+  const total = round(l.fee * l.months), interest = round(Math.max(0, total - l.principal)), rate = monthlyRate(l.principal, l.fee, l.months);
+  let owed = l.principal, used = 0;
+  const schedule = Array.from({ length: l.months }, (_, i) => {
+    // La última cuota cierra el redondeo para que la suma coincida con el interés total.
+    const part = i === l.months - 1 ? round(interest - used) : round(Math.min(owed * rate, l.fee));
+    used = round(used + part); owed -= l.fee - part;
+    return { n: i + 1, date: addMonths(l.start, i), amount: l.fee, interest: part, paid: i < l.paidInstallments };
+  });
+  const paid = round(l.fee * l.paidInstallments), interestPaid = round(schedule.filter((c) => c.paid).reduce((s, c) => s + c.interest, 0));
+  return { total, paid, pending: round(total - paid), interest, interestPaid, interestPending: round(interest - interestPaid), schedule };
+}
+
+/** Pagos registrados; lo pagado antes de anotarlo aparece aparte. */
+export function loanHistory(l: Loan) {
+  const done = [...(l.payments ?? [])].sort((a, b) => b.date.localeCompare(a.date));
+  const earlier = round(loanInfo(l).paid - done.reduce((s, p) => s + p.amount, 0));
+  return { done, earlier: Math.max(0, earlier) };
 }
 export const debt = (d: Data) => round(d.loans.reduce((s, l) => s + loanInfo(l).pending, 0));
 export const netWorth = (d: Data) => round(cash(d) + portfolio(d).value - debt(d));

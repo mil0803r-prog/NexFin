@@ -13,7 +13,7 @@ const GUIDE: [RegExp, string][] = [
   [/sesion|salir/, 'Cerrar sesión: engranaje → Cuenta → Sesión.'],
   [/frecuente|un toque/, 'Gastos frecuentes: en Inicio, un toque registra el gasto. Con "Editar" cambias nombre, monto y categoría.'],
   [/transfer|mover dinero/, 'Transferencia: en Inicio toca «Transferir» y eliges cuenta de origen y destino.'],
-  [/prestamo|deuda|cuota/, 'Préstamos: en la sección Préstamos agregas uno bancario (cuota y plazo) o sin interés. "Pagar cuota" o "Abonar" lo descuenta de la cuenta que elijas.'],
+  [/prestamo|deuda|cuota/, 'Préstamos: agregas uno de banco (cuota y plazo) o personal (con o sin interés). El panel muestra pagado, falta e intereses, y cada préstamo tiene su historial. "Pagar cuota" o "Abonar" lo descuenta de la cuenta que elijas.'],
   [/inver|accion|cripto|deposito|dividendo|simulador/, 'Inversiones: "+ Nueva inversión"; luego Comprar, Vender, Dividendo o Precio (en depósitos: Depositar y Retirar). Las cripto pueden actualizar precio solas y hay un simulador de interés compuesto.'],
   [/presupuesto|fijo|recurrente|semanal/, 'Presupuesto: pones tu ingreso semanal, gastos fijos (se marcan "Pagado" cada mes) y límites semanales por categoría.'],
   [/\bmeta/, 'Metas: "+ Nueva meta", y con "Aportar" sumas lo que vas ahorrando.'],
@@ -27,7 +27,7 @@ const GUIDE: [RegExp, string][] = [
 const list = <T,>(items: T[], text: (x: T) => string, empty: string) => (items.length ? items.map((x) => `• ${text(x)}`).join('\n') : empty);
 const loanLine = (l: Data['loans'][number]) => {
   const i = loanInfo(l), next = i.schedule.find((c) => !c.paid);
-  return `${l.lender}: falta ${money(i.pending)} de ${money(i.total)}${l.kind === 'bank' ? ` (${l.paidInstallments}/${l.months} cuotas de ${money(l.fee)})` : ' (sin interés)'}${next ? `, próxima ${fmtDate(next.date)}` : ''}`;
+  return `${l.lender}: falta ${money(i.pending)} de ${money(i.total)}${l.kind === 'bank' ? ` (${l.paidInstallments}/${l.months} cuotas de ${money(l.fee)})` : ' (personal)'}, interés pagado ${money(i.interestPaid)} de ${money(i.interest)}${next ? `, próxima ${fmtDate(next.date)}` : ''}`;
 };
 const investmentLine = (d: Data) => (i: Data['investments'][number]) => {
   const p = position(i);

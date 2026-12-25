@@ -22,7 +22,7 @@ function balance(d: any, id: string) {
   }
   return round(total);
 }
-const pending = (l: any) => round(l.kind === 'friend' ? Math.max(0, l.principal - l.repaid) : l.fee * (l.months - l.paidInstallments));
+const pending = (l: any) => round(l.kind === 'friend' ? Math.max(0, (l.total || l.principal) - l.repaid) : l.fee * (l.months - l.paidInstallments));
 function invested(d: any) {
   let sum = 0;
   for (const inv of list(d.investments)) {

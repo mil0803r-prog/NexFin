@@ -1,49 +1,80 @@
 import { Icon } from '../icons';
 import { useState } from 'react';
-import { Loan, debt, fmtDate, loanInfo, money, round, uid, ymd } from '../finance';
+import { Loan, fmtDate, loanHistory, loanInfo, money, round, uid, ymd } from '../finance';
 import { addMovement, upsert, useStore } from '../store';
 import { Amount, Bar, Card, Empty, Sheet } from '../ui';
 
 export default function Loans() {
   const { d, set, toast } = useStore();
   const [sheet, setSheet] = useState<{ kind: 'bank' | 'friend' | 'pay'; loan?: Loan }>();
+  const [tab, setTab] = useState<'all' | 'bank' | 'friend'>('all');
   const accounts: [string, string][] = [...d.accounts.map((a) => [a.id, a.name] as [string, string]), ['', 'No mover ninguna cuenta']];
 
-  const pay = (l: Loan, amount: number, accountId: string) => {
+  const pay = (l: Loan, amount: number, accountId: string, date: string) => {
     set((s) => {
-      const next = l.kind === 'bank' ? { ...l, paidInstallments: l.paidInstallments + 1 } : { ...l, repaid: round(l.repaid + amount) };
+      const payments = [...(l.payments ?? []), { id: uid(), date, amount }];
+      const next = l.kind === 'bank' ? { ...l, payments, paidInstallments: l.paidInstallments + 1 } : { ...l, payments, repaid: round(l.repaid + amount) };
       const out = { ...s, loans: upsert(s.loans, next) };
-      return accountId ? addMovement(out, { type: 'expense', amount, categoryId: 'otros', accountId, toId: '', date: ymd(), note: `Pago préstamo: ${l.lender}` }) : out;
+      return accountId ? addMovement(out, { type: 'expense', amount, categoryId: 'otros', accountId, toId: '', date, note: `Pago préstamo: ${l.lender}` }) : out;
     });
     toast('✓ Pago registrado');
   };
 
+  const shown = d.loans.filter((l) => tab === 'all' || l.kind === tab);
+  const sum = (key: 'total' | 'paid' | 'pending' | 'interest' | 'interestPaid' | 'interestPending') => round(shown.reduce((s, l) => s + loanInfo(l)[key], 0));
+  const total = sum('total'), paid = sum('paid');
+  const tabs = [['all', 'Todos'], ['bank', 'Banco'], ['friend', 'Personales']] as const;
+
   return (
     <>
-      <section className="hero"><small>Deuda pendiente</small><p className="big"><Amount value={debt(d)} /></p>
-        <div className="row"><button onClick={() => setSheet({ kind: 'bank' })}>+ Préstamo bancario</button><button className="ghost" onClick={() => setSheet({ kind: 'friend' })}>+ Préstamo 0%</button></div>
+      <div className="segment" role="radiogroup" aria-label="Tipo de préstamo">
+        {tabs.map(([key, label]) => <button key={key} type="button" role="radio" aria-checked={tab === key} onClick={() => setTab(key)}>{label}</button>)}
+      </div>
+      <section className="hero">
+        <small>Falta pagar</small><p className="big"><Amount value={sum('pending')} /></p>
+        <Bar value={(paid / (total || 1)) * 100} />
+        <small>{total ? `Pagaste ${Math.round((paid / total) * 100)}% de ${money(total)}` : 'Sin préstamos en esta lista'}</small>
       </section>
-      {!d.loans.length && <Card><Empty icon="bank" title="Sin préstamos">Registra créditos bancarios o dinero prestado sin interés.</Empty></Card>}
+      <div className="tiles four">
+        <div className="tile tint"><small>Ya pagué</small><b className="up">{money(paid)}</b></div>
+        <div className="tile"><small>Interés total</small><b>{money(sum('interest'))}</b></div>
+        <div className="tile"><small>Interés ya pagado</small><b>{money(sum('interestPaid'))}</b></div>
+        <div className="tile"><small>Interés por pagar</small><b>{money(sum('interestPending'))}</b></div>
+      </div>
+      <div className="row wrap">
+        <button className="grow" onClick={() => setSheet({ kind: 'bank' })}>+ Préstamo de banco</button>
+        <button className="grow ghost" onClick={() => setSheet({ kind: 'friend' })}>+ Préstamo personal</button>
+      </div>
+      {!shown.length && <Card><Empty icon="bank" title="Sin préstamos">Registra créditos de banco o dinero que te prestó alguien.</Empty></Card>}
       <div className="cards">
-      {d.loans.map((l) => {
-        const i = loanInfo(l), next = i.schedule.find((c) => !c.paid);
+      {shown.map((l) => {
+        const i = loanInfo(l), next = i.schedule.find((c) => !c.paid), history = loanHistory(l);
         return (
-          <Card key={l.id} title={l.lender} action={<span className="tag">{l.kind === 'bank' ? `${l.paidInstallments}/${l.months} cuotas` : '0% interés'}</span>}>
+          <Card key={l.id} title={l.lender} sub={l.kind === 'bank' ? `Banco · ${l.paidInstallments} de ${l.months} cuotas` : 'Personal'} action={<span className="tag">{money(l.principal)}</span>}>
             <Bar value={(i.paid / (i.total || 1)) * 100} />
             <div className="tiles"><div className="tile"><small>Pagado</small><b className="up">{money(i.paid)}</b></div><div className="tile"><small>Falta</small><b>{money(i.pending)}</b></div><div className="tile"><small>Interés</small><b>{money(i.interest)}</b></div></div>
+            {i.interest > 0 && <p className="muted">Interés pagado {money(i.interestPaid)} · por pagar {money(i.interestPending)} · total a devolver {money(i.total)}</p>}
             {l.note && <p className="muted">{l.note}</p>}
             {next && <p className="muted">Próxima cuota: {fmtDate(next.date)} {next.date < ymd() && <b className="down">(vencida)</b>}</p>}
-            {i.schedule.length > 0 && <details><summary>Cronograma</summary><ul className="plain">{i.schedule.map((c) => <li key={c.n}><div><b>Cuota {c.n}</b><small>{fmtDate(c.date)}</small></div><strong>{money(c.amount)}</strong><span className={c.paid ? 'up' : 'muted'}>{c.paid ? 'Pagada' : 'Pendiente'}</span></li>)}</ul></details>}
+            <details><summary>Historial de pagos ({history.done.length})</summary>
+              <ul className="plain">
+                {history.done.map((p) => <li key={p.id}><div><b>{fmtDate(p.date)}</b><small>Pago registrado</small></div><strong>{money(p.amount)}</strong></li>)}
+                {history.earlier > 0 && <li><div><b>Antes de anotarlo</b><small>Sin fecha registrada</small></div><strong>{money(history.earlier)}</strong></li>}
+                <li><div><b>Monto prestado</b><small>{l.kind === 'bank' ? 'Primer pago: ' : 'Recibido el '}{fmtDate(l.start)}</small></div><strong>{money(l.principal)}</strong></li>
+              </ul>
+            </details>
+            {i.schedule.length > 0 && <details><summary>Cronograma</summary><ul className="plain">{i.schedule.map((c) => <li key={c.n}><div><b>Cuota {c.n}</b><small>{fmtDate(c.date)} · interés {money(c.interest)}</small></div><strong>{money(c.amount)}</strong><span className={c.paid ? 'up' : 'muted'}>{c.paid ? 'Pagada' : 'Pendiente'}</span></li>)}</ul></details>}
             <div className="row between">
               {i.pending > 0 ? <button onClick={() => setSheet({ kind: 'pay', loan: l })}>{l.kind === 'bank' ? 'Pagar cuota' : 'Abonar'}</button> : <b className="up">✓ Saldado</b>}
-              <button className="icon" aria-label="Eliminar préstamo" onClick={() => confirm('¿Eliminar este préstamo?') && set((s) => ({ ...s, loans: s.loans.filter((x) => x.id !== l.id) }))}><Icon name="trash" /></button>
+              <button className="icon" aria-label="Eliminar préstamo" onClick={() => confirm('¿Eliminar este préstamo y su historial?') && set((s) => ({ ...s, loans: s.loans.filter((x) => x.id !== l.id) }))}><Icon name="trash" /></button>
             </div>
           </Card>
         );
       })}
       </div>
+      {shown.some((l) => l.kind === 'bank') && <p className="muted">El reparto del interés por cuota es una estimación; tu banco puede incluir seguros y comisiones.</p>}
       {sheet?.kind === 'bank' && (
-        <Sheet title="Préstamo bancario" onClose={() => setSheet(undefined)}
+        <Sheet title="Préstamo de banco" onClose={() => setSheet(undefined)}
           fields={[
             { name: 'lender', label: 'Banco o entidad', type: 'select', options: ['BCP', 'BBVA', 'Interbank', 'Scotiabank', 'Banco de la Nación', 'Mibanco', 'Caja Cusco', 'Caja Huancayo', 'Crédito Los Andes', 'Banco Falabella', 'Banco Ripley', 'BanBif', 'Yape Créditos', 'Otra entidad'].map((b) => [b, b]) },
             { name: 'note', label: 'Referencia / nombre (opcional)', optional: true },
@@ -51,21 +82,23 @@ export default function Loans() {
             { name: 'months', label: 'Plazo en meses', type: 'number', value: 12 },
             { name: 'fee', label: 'Cuota mensual fija (S/)', type: 'number' },
             { name: 'start', label: 'Fecha del primer pago', type: 'date', value: ymd() },
+            { name: 'paid', label: 'Cuotas que ya pagaste', type: 'number', value: 0 },
           ]}
-          onSave={(v) => set((s) => ({ ...s, loans: [...s.loans, { id: uid(), kind: 'bank', lender: v.lender, note: v.note, principal: Number(v.principal), months: Math.min(600, Math.max(1, Math.round(Number(v.months)))), fee: Number(v.fee), start: v.start, paidInstallments: 0, repaid: 0 }] }))} />
+          onSave={(v) => set((s) => ({ ...s, loans: [...s.loans, { id: uid(), kind: 'bank', lender: v.lender, note: v.note, principal: Number(v.principal), months: Math.min(600, Math.max(1, Math.round(Number(v.months)))), fee: Number(v.fee), start: v.start, paidInstallments: Math.min(Math.max(0, Math.round(Number(v.paid))), Math.min(600, Math.max(1, Math.round(Number(v.months))))), repaid: 0 }] }))} />
       )}
       {sheet?.kind === 'friend' && (
-        <Sheet title="Préstamo sin interés" onClose={() => setSheet(undefined)}
-          fields={[{ name: 'lender', label: '¿Quién te prestó?' }, { name: 'principal', label: 'Monto (S/)', type: 'number' }, { name: 'note', label: 'Motivo (opcional)', optional: true }]}
-          onSave={(v) => set((s) => ({ ...s, loans: [...s.loans, { id: uid(), kind: 'friend', lender: v.lender, note: v.note, principal: Number(v.principal), months: 0, fee: 0, start: ymd(), paidInstallments: 0, repaid: 0 }] }))} />
+        <Sheet title="Préstamo personal" onClose={() => setSheet(undefined)}
+          fields={[{ name: 'lender', label: '¿Quién te prestó?' }, { name: 'principal', label: 'Monto (S/)', type: 'number' }, { name: 'total', label: 'Total a devolver (vacío si no hay interés)', type: 'number', optional: true }, { name: 'start', label: 'Fecha del préstamo', type: 'date', value: ymd() }, { name: 'repaid', label: 'Lo que ya devolviste (S/)', type: 'number', value: 0 }, { name: 'note', label: 'Motivo (opcional)', optional: true }]}
+          onSave={(v) => set((s) => ({ ...s, loans: [...s.loans, { id: uid(), kind: 'friend', lender: v.lender, note: v.note, principal: Number(v.principal), months: 0, fee: 0, start: v.start, paidInstallments: 0, total: Math.max(Number(v.total) || 0, Number(v.principal)), repaid: Math.min(Math.max(0, Number(v.repaid)), Math.max(Number(v.total) || 0, Number(v.principal))) }] }))} />
       )}
       {sheet?.kind === 'pay' && sheet.loan && (
         <Sheet title={`Pagar a ${sheet.loan.lender}`} submit="Confirmar" onClose={() => setSheet(undefined)}
           fields={[
             ...(sheet.loan.kind === 'friend' ? [{ name: 'amount', label: 'Monto (S/)', type: 'number' as const, value: loanInfo(sheet.loan).pending }] : []),
             { name: 'accountId', label: 'Pagar desde', type: 'select', options: accounts },
+            { name: 'date', label: 'Fecha del pago', type: 'date', value: ymd() },
           ]}
-          onSave={(v) => { const l = sheet.loan!; const amount = l.kind === 'bank' ? l.fee : Math.min(Number(v.amount), loanInfo(l).pending); if (amount > 0) pay(l, amount, v.accountId); }} />
+          onSave={(v) => { const l = sheet.loan!; const amount = l.kind === 'bank' ? l.fee : Math.min(Number(v.amount), loanInfo(l).pending); if (amount > 0) pay(l, amount, v.accountId, v.date); }} />
       )}
     </>
   );
