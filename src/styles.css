@@ -185,3 +185,7 @@ h1{font-size:18px;font-weight:700;letter-spacing:-.02em}
 body:has(.welcome),body:has(.gate){padding:0}
 /* Que deslizar para abrir el menú no haga retroceder la página (donde el navegador lo permite). */
 @media(max-width:999px){html,body{overscroll-behavior-x:none}}
+/* Importar datos */
+.fields .wide{grid-column:1/-1;flex-basis:100%;width:100%;margin:0}
+.fields label.check{flex-direction:row;align-items:center;gap:10px}.fields label.check input{width:20px;height:20px;min-height:0;flex:none}
+.preview{list-style:none;margin:8px 0 0;padding:0}.preview li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.preview span{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}

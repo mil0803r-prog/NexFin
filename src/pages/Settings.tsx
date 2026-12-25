@@ -1,6 +1,7 @@
 import { Icon } from '../icons';
-import { ChangeEvent, useState } from 'react';
-import { emptyData, importBackup, toCSV, uid, ymd } from '../finance';
+import { useState } from 'react';
+import ImportData from '../ImportData';
+import { emptyData, toCSV, uid, ymd } from '../finance';
 import { download, useStore } from '../store';
 import { Card, Sheet } from '../ui';
 
@@ -8,19 +9,6 @@ export default function Settings() {
   const { d, set, toast, account } = useStore();
   const [adding, setAdding] = useState(false);
   const backup = () => download(`respaldo_nexfin_${ymd()}.json`, JSON.stringify({ ...d, geminiKey: '' }, null, 2), 'application/json');
-
-  const restore = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    try {
-      const data = importBackup(JSON.parse(await file.text()));
-      if (!confirm(`El archivo trae ${data.movements.length} movimientos y ${data.accounts.length} cuentas. Reemplazará los datos actuales (se descargará antes una copia). ¿Continuar?`)) return;
-      backup();
-      set((s) => ({ ...data, geminiKey: s.geminiKey }));
-      toast('✓ Respaldo restaurado');
-    } catch (err) { toast(err instanceof Error ? err.message : 'Archivo inválido'); }
-  };
 
   return (
     <div className="cards">
@@ -50,7 +38,7 @@ export default function Settings() {
         <p className="muted">{account ? 'Tus datos se guardan en tu cuenta. Aun así, descarga una copia de vez en cuando.' : 'Tus datos viven en este dispositivo. Descarga una copia con frecuencia.'}</p>
         <button onClick={backup}>Descargar respaldo (JSON)</button>
         <button className="ghost" onClick={() => download(`movimientos_${ymd()}.csv`, '\ufeff' + toCSV(d), 'text/csv')}>Exportar a Excel (CSV)</button>
-        <label className="file"><span><Icon name="upload" size={18} />Restaurar respaldo</span><input type="file" accept="application/json,.json" onChange={restore} /></label>
+        <ImportData backup={backup} />
         <button className="danger" onClick={() => {
           if (prompt('Esto borra todo. Escribe BORRAR para confirmar.') !== 'BORRAR') return;
           backup(); set(() => emptyData()); toast('Datos borrados');
