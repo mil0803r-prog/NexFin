@@ -183,3 +183,5 @@ h1{font-size:18px;font-weight:700;letter-spacing:-.02em}
 .gate button{width:100%;justify-content:center}
 /* Sin sesión no hay menú lateral. */
 body:has(.welcome),body:has(.gate){padding:0}
+/* Que deslizar para abrir el menú no haga retroceder la página (donde el navegador lo permite). */
+@media(max-width:999px){html,body{overscroll-behavior-x:none}}
