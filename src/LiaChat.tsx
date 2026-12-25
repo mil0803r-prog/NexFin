@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useRef, useState } from 'react';
 import { Data, money, parseEntry, ymd } from './finance';
 import { Icon } from './icons';
 import { instructions, localAnswer } from './lia';
+import { chatOpenAi, costOf, loadAi, priceOf, usd } from './openai';
 import { addMovement, useStore } from './store';
 
 export function listen(onText: (t: string) => void, onError: (m: string) => void) {
@@ -14,7 +15,7 @@ export function listen(onText: (t: string) => void, onError: (m: string) => void
   r.start();
 }
 
-interface Msg { me: boolean; text: string }
+interface Msg { me: boolean; text: string; note?: string }
 
 async function answer(q: string, chat: Msg[], d: Data): Promise<string> {
   if (!d.geminiKey) return localAnswer(q, d);
@@ -30,7 +31,8 @@ async function answer(q: string, chat: Msg[], d: Data): Promise<string> {
 
 /** Botón flotante de la asesora. El panel queda montado para no perder la conversación. */
 export default function Lia() {
-  const { d, set, toast } = useStore();
+  const { d, set, toast, account } = useStore();
+  const user = account?.email ?? 'local';
   const [open, setOpen] = useState(false);
   const [chat, setChat] = useState<Msg[]>([]);
   const [text, setText] = useState('');
@@ -45,7 +47,7 @@ export default function Lia() {
     return () => { removeEventListener('hashchange', close); removeEventListener('keydown', esc); };
   }, []);
 
-  const say = (me: boolean, t: string) => setChat((c) => [...c, { me, text: t }]);
+  const say = (me: boolean, t: string, note?: string) => setChat((c) => [...c, { me, text: t, note }]);
   const send = async (q: string) => {
     if (!q.trim() || busy) return;
     setText('');
@@ -58,8 +60,29 @@ export default function Lia() {
       return say(false, `Registrado: ${what}.`);
     }
     setBusy(true);
-    say(false, await answer(q, chat, d).catch(() => `Sin conexión con Gemini.\n\n${localAnswer(q, d)}`));
+    const ai = loadAi(user);
+    if (ai.key) await askOpenAi(q, ai);
+    else say(false, await answer(q, chat, d).catch(() => `Sin conexión con Gemini.\n\n${localAnswer(q, d)}`));
     setBusy(false);
+  };
+
+  const askOpenAi = async (q: string, ai: ReturnType<typeof loadAi>) => {
+    try {
+      const r = await chatOpenAi(ai, instructions(d), [...chat.slice(-8), { me: true, text: q }]);
+      const price = priceOf(ai.model, ai), cost = costOf(r.input, r.output, price);
+      const at = new Date().toISOString(), month = ymd().slice(0, 7);
+      const total = (d.aiSpend?.[month] ?? 0) + cost;
+      set((s) => ({
+        ...s,
+        aiSpend: { ...s.aiSpend, [month]: (s.aiSpend?.[month] ?? 0) + cost },
+        aiUses: [{ at, model: ai.model, question: q.slice(0, 80), input: r.input, output: r.output, cost, priced: !!price }, ...(s.aiUses ?? [])].slice(0, 30),
+      }));
+      say(false, r.text, `${price ? `≈ ${usd(cost)}` : 'sin precio'} · ${r.input + r.output} tokens`);
+      if (ai.budget > 0 && total > ai.budget) toast('Pasaste tu límite mensual de IA.');
+    } catch (e) {
+      const why = e instanceof TypeError ? 'No se pudo conectar con OpenAI.' : (e as Error).message;
+      say(false, `${why}\n\n${localAnswer(q, d)}`);
+    }
   };
 
   return (
@@ -67,10 +90,10 @@ export default function Lia() {
       <button className="fab lia" aria-label="Asesora LIA" aria-expanded={open} onClick={() => setOpen(true)}><Icon name="chat" size={24} /><small>LIA</small></button>
       <div className="overlay lia-wrap" hidden={!open} onClick={() => setOpen(false)}>
         <section className="sheet" role="dialog" aria-label="Asesora LIA" onClick={(e) => e.stopPropagation()}>
-          <header><div><h2>LIA</h2><small className="muted">{d.geminiKey ? 'Con IA de Google: recibe tus datos' : 'Conoce tus datos y la app'}</small></div><button type="button" className="icon" aria-label="Cerrar" onClick={() => setOpen(false)}><Icon name="close" /></button></header>
+          <header><div><h2>LIA</h2><small className="muted">{loadAi(user).key ? `OpenAI ${loadAi(user).model}: recibe tus datos` : d.geminiKey ? 'Con IA de Google: recibe tus datos' : 'Conoce tus datos y la app'}</small></div><button type="button" className="icon" aria-label="Cerrar" onClick={() => setOpen(false)}><Icon name="close" /></button></header>
           <div className="chat">
             <p className="bubble">Hola, soy LIA. Pregúntame por tus finanzas, cómo usar la app, o dime “gasté 15 en taxi”.</p>
-            {chat.map((m, i) => <p key={i} className={`bubble ${m.me ? 'me' : ''}`}>{m.text}</p>)}
+            {chat.map((m, i) => <p key={i} className={`bubble ${m.me ? 'me' : ''}`}>{m.text}{m.note && <small>{m.note}</small>}</p>)}
             {busy && <p className="bubble">Analizando…</p>}
             <div ref={end} />
           </div>

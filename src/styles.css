@@ -219,3 +219,6 @@ body:has(.welcome),body:has(.gate){padding:0}
 @media(max-width:999px){.page main{padding-bottom:170px}}
 @media(min-width:1000px){.fab.lia{bottom:24px;right:24px}.lia-wrap{align-items:flex-end;justify-content:flex-end;background:transparent;padding:24px}.lia-wrap .sheet{max-width:400px;height:min(640px,calc(100dvh - 48px))}}
 .fab.lia[aria-expanded=true]{visibility:hidden}
+.bubble small{display:block;margin-top:6px;font-size:11px;color:var(--muted)}
+.settings .meter>div{gap:10px;align-items:flex-start}.settings .meter span{min-width:0;overflow-wrap:anywhere}.settings .meter span small{display:block;color:var(--muted);font-size:11px}
+.settings .row>label{min-width:0}

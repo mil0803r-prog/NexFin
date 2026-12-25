@@ -7,7 +7,7 @@ const GUIDE: [RegExp, string][] = [
   [/respald|export|descarg|copia/, 'Respaldo: engranaje → Tus datos → Respaldo. Descarga todo en JSON o los movimientos en CSV para Excel.'],
   [/borr\w* (todo|mis datos|los datos)|reinici/, 'Borrar datos: engranaje → Tus datos → Borrar datos. Pide escribir BORRAR y antes descarga un respaldo.'],
   [/\bapi\b|\bmcp\b|conectar|claude/, 'API y MCP: engranaje → Conexiones → API y MCP. Creas tu clave para que Claude u otra herramienta lea tus datos y agregue movimientos y préstamos; no puede editar ni borrar.'],
-  [/gemini|clave de ia|inteligencia artificial/, 'IA de LIA: engranaje → Conexiones → Inteligencia artificial. Pega tu clave de Gemini (Google AI Studio) para conversar libremente.'],
+  [/gemini|clave de ia|inteligencia artificial/, 'IA de LIA: engranaje → Conexiones → Inteligencia artificial. Pega tu clave de OpenAI o de Gemini para conversar libremente; con OpenAI eliges el modelo y ves cuánto cuesta cada pregunta.'],
   [/categor/, 'Categorías: engranaje → Preferencias → Categorías. Puedes crear nuevas; no se quita una que tenga movimientos.'],
   [/nombre|perfil|tipo de cambio|dolar|pantalla completa/, 'Perfil: engranaje → Cuenta → Perfil. Ahí cambias tu nombre, el tipo de cambio y la pantalla completa.'],
   [/sesion|salir/, 'Cerrar sesión: engranaje → Cuenta → Sesión.'],

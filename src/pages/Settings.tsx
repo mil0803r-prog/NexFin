@@ -2,6 +2,8 @@ import { Icon, IconName } from '../icons';
 import { ReactNode, useState } from 'react';
 import ImportData from '../ImportData';
 import ApiAccess from '../ApiAccess';
+import AiSettings from '../AiSettings';
+import { forgetAi } from '../openai';
 import { emptyData, toCSV, uid, ymd } from '../finance';
 import { download, useStore } from '../store';
 import { Sheet } from '../ui';
@@ -32,7 +34,7 @@ export default function Settings() {
         </Section>
         {account && (
           <Section icon="check" title="Sesión" sub={account.email}>
-            <button className="ghost" onClick={account.signOut}>Cerrar sesión</button>
+            <button className="ghost" onClick={() => { forgetAi(account.email); void account.signOut(); }}>Cerrar sesión</button>
           </Section>
         )}
       </Group>
@@ -48,8 +50,8 @@ export default function Settings() {
         </Section>
       </Group>
       <Group title="Conexiones">
-        <Section icon="chat" title="Inteligencia artificial" sub="Con tu clave, LIA envía tus datos a Google">
-          <label>Clave API de Gemini (se guarda solo en este dispositivo)<input type="password" autoComplete="off" value={d.geminiKey} onChange={(e) => set((s) => ({ ...s, geminiKey: e.target.value.trim() }))} /></label>
+        <Section icon="chat" title="Inteligencia artificial" sub="OpenAI o Gemini: LIA les envía tus datos">
+          <AiSettings />
         </Section>
         {account && (
           <Section icon="bolt" title="API y MCP" sub="Conecta Claude u otras herramientas">

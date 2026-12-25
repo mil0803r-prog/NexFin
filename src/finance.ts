@@ -11,7 +11,10 @@ export interface Quick { id: string; label: string; amount: number; icon: string
 export type AssetType = 'Acción' | 'ETF' | 'Cripto' | 'Fondo mutuo' | 'Depósito a plazo' | 'Inmueble' | 'Negocio' | 'Otro';
 export interface Trade { id: string; kind: 'buy' | 'sell' | 'dividend'; qty: number; price: number; date: string }
 export interface Investment { id: string; name: string; type: AssetType; currency: 'PEN' | 'USD'; price: number; rate: number; coinId: string; trades: Trade[]; history: { date: string; price: number }[] }
+export interface AiUse { at: string; model: string; question: string; input: number; output: number; cost: number; priced: boolean }
 export interface Data {
+  /** Gasto de IA en US$ por mes (AAAA-MM) y últimos usos. */
+  aiSpend?: Record<string, number>; aiUses?: AiUse[];
   version: 1; name: string; usdRate: number; historyStart: string; weeklyIncome: number; geminiKey: string;
   accounts: Account[]; categories: Category[]; movements: Movement[]; goals: Goal[]; loans: Loan[];
   fixed: Fixed[]; planned: Planned[]; quick: Quick[]; investments: Investment[];
