@@ -129,16 +129,7 @@ export default function Loans() {
       <div className="segment" role="radiogroup" aria-label="Tipo de préstamo">
         {tabs.map(([key, label]) => <button key={key} type="button" role="radio" aria-checked={tab === key} onClick={() => setTab(key)}>{label}</button>)}
       </div>
-      {shown.length > 0 && <nav className="chips" aria-label="Elegir préstamo">
-        {shown.map((l) => <button key={l.id} type="button" aria-pressed={l.id === current?.id} style={tint(colorOf(l))} onClick={() => { setPicked(l.id); setEditDate(false); }}><Icon name={l.kind === 'bank' ? 'bank' : 'wallet'} size={18} />{l.lender}</button>)}
-      </nav>}
-      {!shown.length && <Card><Empty icon="bank" title="Sin préstamos">Registra créditos de banco o dinero que te prestó alguien.</Empty></Card>}
-      {current && <Fragment key={current.id}>{loanCard(current)}</Fragment>}
-      <div className="row wrap">
-        <button className="grow" onClick={() => setSheet({ kind: 'bank' })}>+ Préstamo de banco</button>
-        <button className="grow ghost" onClick={() => setSheet({ kind: 'friend' })}>+ Préstamo personal</button>
-      </div>
-      {shown.length > 1 && <Card title="Todos juntos" sub={`${shown.length} préstamos`}>
+      {shown.length > 0 && <Card title="Total" sub={shown.length === 1 ? '1 préstamo' : `${shown.length} préstamos`}>
         <Bar value={(paid / (total || 1)) * 100} />
         <div className="tiles two">
           <div className="tile"><small>Ya pagué</small><b>{money(paid)}</b></div>
@@ -147,6 +138,15 @@ export default function Loans() {
           <div className="tile"><small>Interés por pagar</small><b>{money(sum('interestPending'))}</b></div>
         </div>
       </Card>}
+      <div className="row wrap">
+        <button className="grow" onClick={() => setSheet({ kind: 'bank' })}>+ Préstamo de banco</button>
+        <button className="grow ghost" onClick={() => setSheet({ kind: 'friend' })}>+ Préstamo personal</button>
+      </div>
+      {shown.length > 0 && <nav className="chips" aria-label="Elegir préstamo">
+        {shown.map((l) => <button key={l.id} type="button" aria-pressed={l.id === current?.id} style={tint(colorOf(l))} onClick={() => { setPicked(l.id); setEditDate(false); }}><Icon name={l.kind === 'bank' ? 'bank' : 'wallet'} size={18} />{l.lender}</button>)}
+      </nav>}
+      {!shown.length && <Card><Empty icon="bank" title="Sin préstamos">Registra créditos de banco o dinero que te prestó alguien.</Empty></Card>}
+      {current && <Fragment key={current.id}>{loanCard(current)}</Fragment>}
       {sheet?.kind === 'bank' && (
         <Sheet title="Préstamo de banco" onClose={() => setSheet(undefined)}
           fields={[
