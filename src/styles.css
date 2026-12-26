@@ -225,14 +225,48 @@ body:has(.welcome),body:has(.gate){padding:0}
 .bubble small{display:block;margin-top:6px;font-size:11px;color:var(--muted)}
 .settings .meter>div{gap:10px;align-items:flex-start}.settings .meter span{min-width:0;overflow-wrap:anywhere}.settings .meter span small{display:block;color:var(--muted);font-size:11px}
 .settings .row>label{min-width:0}
-/* Color propio de cada préstamo. */
-.loan{min-width:0}.loan>.card{border-top:6px solid var(--brand)}
-.loan .tag{background:var(--tint);color:var(--ink)}
+/* Préstamos: selector de entidad y ficha con color propio. */
+.chips{display:flex;gap:10px;overflow-x:auto;padding:2px;scrollbar-width:none;min-width:0;flex:none}
+.chips button{flex:none;display:flex;align-items:center;gap:8px;background:var(--tint);color:var(--brand);border:1px solid var(--brand)}
+.chips button[aria-pressed=true]{background:var(--brand);color:#fff}
+.loan{display:flex;flex-direction:column;gap:14px;min-width:0;border-top:6px solid var(--brand)}
+.loan h3,.loan h4,.loan p{margin:0}
+.loan-head{display:flex;gap:12px;align-items:flex-start}.loan-head>div{flex:1;min-width:0}
+.loan-head .badge{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--brand);color:#fff}
+.loan-head h3{font-size:18px;margin-bottom:6px}.loan-head p{color:var(--muted);margin-top:6px}.loan-head p b{color:var(--text)}
+.loan .tag{display:inline-block;background:var(--tint);color:var(--brand);margin:0 6px 4px 0;text-transform:uppercase}
+.loan .tag.soft{background:var(--soft);color:var(--muted)}
+.loan .box{border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.loan .done{border-color:var(--brand);background:var(--tint)}.loan .todo{border-color:#f59e0b;background:#fffbeb}
+.box-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.box-top h4{display:flex;align-items:center;gap:8px;text-transform:uppercase;font-size:14px}
+.box-top>span{font-size:13px;font-weight:700;border:1px solid;border-radius:99px;padding:3px 10px;white-space:nowrap}
+.done .box-top,.done em{color:var(--brand)}.todo .box-top,.todo em{color:#b45309}
+.loan .sum{font-size:32px;font-weight:800;letter-spacing:-.02em}
+.box>small{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-weight:600}.box>small b{color:var(--text)}
+.split{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;border-top:1px solid var(--line);padding-top:10px;font-size:14px;color:var(--muted)}
+.split b{color:var(--text)}.loan em{font-style:normal;font-weight:800}
+.under{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin-top:6px;font-size:14px;color:var(--muted)}.under em{color:var(--brand)}.under b{color:var(--text)}
+.start{display:flex;gap:10px;align-items:center;color:var(--brand)}.start h4{font-size:12px;text-transform:uppercase;color:var(--muted)}.start p{color:var(--text);font-weight:700}
+.loan .outline{align-self:flex-start;display:flex;align-items:center;gap:8px;background:var(--card);color:var(--brand);border:1px solid var(--brand)}
+.next-top{display:flex;gap:12px;align-items:center}.next-top>div{flex:1;min-width:0}.next-top h4{font-size:14px}.next-top p{color:var(--brand);font-weight:700;font-size:13px}.next-top p.late{color:#dc2626}
+.next-top .right{flex:none;text-align:right}.next-top .right b{display:block;font-size:17px}.next-top .right small{color:var(--muted);font-size:11px}
+.num{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--tint);color:var(--brand);font-weight:800}
+.big-action{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:14px}
+.loan .link{background:none;color:var(--muted);text-decoration:underline;min-height:0;padding:4px}
+.saldado{color:var(--brand);font-weight:800;text-align:center}
+.cronograma summary{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:14px;padding:12px;font-weight:700}
+.cronograma summary span{flex:1}.cronograma summary b{color:var(--brand);font-size:13px;text-align:right}
+.cronograma ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.cuota{width:100%;display:flex;align-items:center;justify-content:flex-start;gap:10px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:left}
+.cuota[aria-pressed=true]{background:var(--tint);border-color:var(--brand)}
+.cuota i{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid var(--line)}
+.cuota[aria-pressed=true] i{background:var(--brand);border-color:var(--brand);color:#fff}
+.cuota span{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:0 8px}
+.cuota span strong{color:var(--brand)}.cuota time{font-size:13px;color:var(--muted)}
+.cuota mark{font-size:10px;font-weight:800;text-transform:uppercase;background:var(--tint);color:var(--brand);border-radius:6px;padding:2px 6px}
+.cuota small{flex-basis:100%;color:var(--muted);font-size:12px}.cuota>b{flex:none;white-space:nowrap}
 .swatches{display:flex;flex-wrap:wrap;gap:8px}
 .swatches button{width:30px;height:30px;min-height:0;padding:0;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line)}
 .swatches button[aria-checked=true]{box-shadow:0 0 0 2px var(--text)}
-.cuota{width:100%;background:none;color:var(--text);justify-content:flex-start;gap:12px;padding:8px 0;text-align:left;font-weight:600}
-.cuota i{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid var(--line)}
-.cuota[aria-pressed=true] i{background:var(--brand);border-color:var(--brand);color:#fff}
-.cuota span{flex:1;min-width:0}.cuota small{display:block;color:var(--muted);font-weight:600}
-.loan details label{margin:10px 0}
+.loan h3,.loan .next h4{text-transform:none;letter-spacing:0;color:var(--text)}

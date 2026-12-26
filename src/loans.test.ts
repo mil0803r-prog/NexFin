@@ -9,8 +9,10 @@ describe('préstamos', () => {
     expect([i.total, i.paid, i.pending, i.interest]).toEqual([1200, 200, 1000, 200]);
     expect(i.interestPaid + i.interestPending).toBeCloseTo(200);
     expect(i.schedule.reduce((s, c) => s + c.interest, 0)).toBeCloseTo(200);
-    // En una cuota fija se paga más interés al principio.
-    expect(i.schedule[0].interest).toBeGreaterThan(i.schedule[11].interest);
+  });
+  it('reparte el interés parejo, como la app anterior', () => {
+    const i = loanInfo({ ...bank, principal: 2500, months: 18, fee: 167, paidInstallments: 12 });
+    expect([i.schedule[0].capital, i.schedule[0].interest, i.paid, i.interestPaid]).toEqual([138.89, 28.11, 2004, 337.32]);
   });
   it('personal con y sin interés', () => {
     const p: Loan = { ...bank, kind: 'friend', principal: 500, total: 600, repaid: 300, payments: [] };

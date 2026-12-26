@@ -100,31 +100,17 @@ export function addMonths(date: string, n: number) {
   const last = new Date(y, m - 1 + n + 1, 0).getDate();
   return ymd(new Date(y, m - 1 + n, Math.min(day, last)));
 }
-/** Tasa mensual que explica una cuota fija (sistema francés). 0 si no hay interés. */
-function monthlyRate(principal: number, fee: number, months: number) {
-  if (!(principal > 0) || fee * months <= principal + 0.005) return 0;
-  let low = 0, high = 1;
-  for (let i = 0; i < 60; i++) {
-    const r = (low + high) / 2;
-    if ((fee * (1 - Math.pow(1 + r, -months))) / r > principal) low = r; else high = r;
-  }
-  return (low + high) / 2;
-}
-
-/** El interés de cada cuota es una estimación a partir del monto, la cuota y el plazo. */
+/** El interés se reparte igual en todas las cuotas; la última cierra el redondeo. */
 export function loanInfo(l: Loan) {
   if (l.kind === 'friend') {
     const total = l.total || l.principal, paid = round(l.repaid), interest = round(Math.max(0, total - l.principal));
     const interestPaid = round(total ? interest * Math.min(1, paid / total) : 0);
     return { total, paid, pending: round(Math.max(0, total - paid)), interest, interestPaid, interestPending: round(interest - interestPaid), schedule: [] };
   }
-  const total = round(l.fee * l.months), interest = round(Math.max(0, total - l.principal)), rate = monthlyRate(l.principal, l.fee, l.months);
-  let owed = l.principal, used = 0;
+  const total = round(l.fee * l.months), interest = round(Math.max(0, total - l.principal)), each = l.months ? round(interest / l.months) : 0;
   const schedule = Array.from({ length: l.months }, (_, i) => {
-    // La última cuota cierra el redondeo para que la suma coincida con el interés total.
-    const part = i === l.months - 1 ? round(interest - used) : round(Math.min(owed * rate, l.fee));
-    used = round(used + part); owed -= l.fee - part;
-    return { n: i + 1, date: addMonths(l.start, i), amount: l.fee, interest: part, paid: i < l.paidInstallments };
+    const part = i === l.months - 1 ? round(interest - each * (l.months - 1)) : each;
+    return { n: i + 1, date: addMonths(l.start, i), amount: l.fee, interest: part, capital: round(l.fee - part), paid: i < l.paidInstallments };
   });
   const paid = round(l.fee * l.paidInstallments), interestPaid = round(schedule.filter((c) => c.paid).reduce((s, c) => s + c.interest, 0));
   return { total, paid, pending: round(total - paid), interest, interestPaid, interestPending: round(interest - interestPaid), schedule };
