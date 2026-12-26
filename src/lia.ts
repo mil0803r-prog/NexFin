@@ -13,7 +13,7 @@ const GUIDE: [RegExp, string][] = [
   [/sesion|salir/, 'Cerrar sesión: engranaje → Cuenta → Sesión.'],
   [/frecuente|un toque/, 'Gastos frecuentes: en Inicio, un toque registra el gasto. Con "Editar" cambias nombre, monto y categoría.'],
   [/transfer|mover dinero/, 'Transferencia: en Inicio toca «Transferir» y eliges cuenta de origen y destino.'],
-  [/prestamo|deuda|cuota/, 'Préstamos: agregas uno de banco (cuota y plazo) o personal (con o sin interés). El panel muestra pagado, falta e intereses, y cada préstamo tiene su historial. "Pagar cuota" o "Abonar" lo descuenta de la cuenta que elijas.'],
+  [/prestamo|deuda|cuota/, 'Préstamos: agregas uno de banco (cuota y plazo) o personal (con o sin interés). El panel muestra pagado, falta e intereses, y cada préstamo tiene su historial. "Pagar cuota" o "Abonar" lo descuenta de la cuenta que elijas. En "Cuotas" tocas una para marcarla pagada o quitar el pago; en personales puedes anular el último abono.'],
   [/inver|accion|cripto|deposito|dividendo|simulador/, 'Inversiones: "+ Nueva inversión"; luego Comprar, Vender, Dividendo o Precio (en depósitos: Depositar y Retirar). Las cripto pueden actualizar precio solas y hay un simulador de interés compuesto.'],
   [/presupuesto|fijo|recurrente|semanal/, 'Presupuesto: pones tu ingreso semanal, gastos fijos (se marcan "Pagado" cada mes) y límites semanales por categoría.'],
   [/\bmeta/, 'Metas: "+ Nueva meta", y con "Aportar" sumas lo que vas ahorrando.'],

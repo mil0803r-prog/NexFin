@@ -8,7 +8,8 @@ export interface Loan { id: string; kind: 'bank' | 'friend'; lender: string; pri
   /** Préstamo personal con interés: total a devolver. */
   total?: number; payments?: LoanPayment[];
   color?: string }
-export interface LoanPayment { id: string; date: string; amount: number }
+/** `n` = cuota (banco); `movementId` = gasto descontado de una cuenta ('' si ninguno). */
+export interface LoanPayment { id: string; date: string; amount: number; n?: number; movementId?: string }
 export interface Fixed { id: string; name: string; amount: number; day: number; paidMonth: string }
 export interface Planned { id: string; name: string; amount: number; categoryId: string }
 export interface Quick { id: string; label: string; amount: number; icon: string; categoryId: string }
@@ -129,12 +130,57 @@ export function loanInfo(l: Loan) {
   return { total, paid, pending: round(total - paid), interest, interestPaid, interestPending: round(interest - interestPaid), schedule };
 }
 
-/** Pagos registrados; lo pagado antes de anotarlo aparece aparte. */
-export function loanHistory(l: Loan) {
-  const done = [...(l.payments ?? [])].sort((a, b) => b.date.localeCompare(a.date));
-  const earlier = round(loanInfo(l).paid - done.reduce((s, p) => s + p.amount, 0));
-  return { done, earlier: Math.max(0, earlier) };
+/** Pagos con su número de cuota; a los antiguos sin número se les asignan las últimas pagadas. */
+function numbered(l: Loan): LoanPayment[] {
+  let free = l.paidInstallments;
+  return [...(l.payments ?? [])].sort((a, b) => b.date.localeCompare(a.date)).map((p) => (p.n || l.kind === 'friend' ? p : { ...p, n: free-- }));
 }
+
+/** Banco: una línea por cuota pagada, desde la primera. Personal: los abonos y lo devuelto antes de anotarlo. */
+export function loanHistory(l: Loan) {
+  const done = numbered(l);
+  if (l.kind === 'friend') {
+    const earlier = round(l.repaid - done.reduce((s, p) => s + p.amount, 0));
+    return { done, earlier: Math.max(0, earlier) };
+  }
+  const by = new Map(done.map((p) => [p.n, p]));
+  const paid = loanInfo(l).schedule.filter((c) => c.paid).map((c) => by.get(c.n) ?? { id: `c${c.n}`, n: c.n, date: c.date, amount: c.amount, movementId: '' });
+  return { done: paid.reverse(), earlier: 0 };
+}
+
+/** Quita del historial los pagos dados y devuelve a la cuenta los gastos que generaron. */
+function withoutMovements(d: Data, l: Loan, removed: LoanPayment[]) {
+  let movements = d.movements;
+  for (const p of removed) {
+    const found = movements.find((m) => (p.movementId === undefined
+      ? m.note === `Pago préstamo: ${l.lender}` && m.date === p.date && m.amount === p.amount // pagos anteriores sin vínculo
+      : m.id === p.movementId));
+    if (found) movements = movements.filter((m) => m !== found);
+  }
+  return movements;
+}
+
+/** Deja pagadas exactamente las primeras `count` cuotas de un préstamo de banco. */
+export function setInstallments(d: Data, id: string, count: number, today = ymd()): Data {
+  const l = d.loans.find((x) => x.id === id);
+  if (!l || l.kind !== 'bank') return d;
+  const target = Math.max(0, Math.min(l.months, count)), all = numbered(l);
+  const removed = all.filter((p) => p.n! > target);
+  const added = loanInfo(l).schedule.slice(l.paidInstallments, target)
+    .map((c) => ({ id: uid(), n: c.n, date: c.date < today ? c.date : today, amount: c.amount, movementId: '' }));
+  const next = { ...l, paidInstallments: target, payments: [...all.filter((p) => p.n! <= target), ...added] };
+  return { ...d, loans: d.loans.map((x) => (x.id === id ? next : x)), movements: withoutMovements(d, l, removed) };
+}
+
+/** Anula el último abono de un préstamo personal. */
+export function undoRepayment(d: Data, id: string): Data {
+  const l = d.loans.find((x) => x.id === id);
+  const last = l?.payments?.[l.payments.length - 1];
+  if (!l || !last) return d;
+  const next = { ...l, repaid: round(Math.max(0, l.repaid - last.amount)), payments: l.payments!.slice(0, -1) };
+  return { ...d, loans: d.loans.map((x) => (x.id === id ? next : x)), movements: withoutMovements(d, l, [last]) };
+}
+
 export const debt = (d: Data) => round(d.loans.reduce((s, l) => s + loanInfo(l).pending, 0));
 export const netWorth = (d: Data) => round(cash(d) + portfolio(d).value - debt(d));
 

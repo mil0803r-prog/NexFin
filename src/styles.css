@@ -231,3 +231,8 @@ body:has(.welcome),body:has(.gate){padding:0}
 .swatches{display:flex;flex-wrap:wrap;gap:8px}
 .swatches button{width:30px;height:30px;min-height:0;padding:0;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line)}
 .swatches button[aria-checked=true]{box-shadow:0 0 0 2px var(--text)}
+.cuota{width:100%;background:none;color:var(--text);justify-content:flex-start;gap:12px;padding:8px 0;text-align:left;font-weight:600}
+.cuota i{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid var(--line)}
+.cuota[aria-pressed=true] i{background:var(--brand);border-color:var(--brand);color:#fff}
+.cuota span{flex:1;min-width:0}.cuota small{display:block;color:var(--muted);font-weight:600}
+.loan details label{margin:10px 0}

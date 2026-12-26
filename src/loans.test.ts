@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Loan, loanHistory, loanInfo } from './finance';
+import { Loan, balance, emptyData, loanHistory, loanInfo, setInstallments, undoRepayment } from './finance';
 
 const bank: Loan = { id: 'b', kind: 'bank', lender: 'BCP', principal: 1000, months: 12, fee: 100, start: '2026-01-15', paidInstallments: 2, repaid: 0, note: '', payments: [{ id: 'p', date: '2026-02-15', amount: 100 }] };
 
@@ -17,7 +17,20 @@ describe('préstamos', () => {
     expect(loanInfo(p)).toMatchObject({ pending: 300, interest: 100, interestPaid: 50 });
     expect(loanInfo({ ...p, total: undefined })).toMatchObject({ pending: 200, interest: 0 });
   });
-  it('el historial separa lo pagado antes de anotarlo', () => {
-    expect(loanHistory(bank)).toMatchObject({ earlier: 100 });
+  it('el historial lista cada cuota pagada desde la primera', () => {
+    expect(loanHistory(bank).done.map((p) => [p.n, p.date])).toEqual([[2, '2026-02-15'], [1, '2026-01-15']]);
+  });
+  it('marca y quita cuotas, devolviendo el gasto a la cuenta', () => {
+    const d = { ...emptyData(), loans: [bank], movements: [{ id: 'm', type: 'expense' as const, amount: 100, categoryId: 'otros', accountId: 'efectivo', toId: '', date: '2026-02-15', note: 'Pago préstamo: BCP' }] };
+    const more = setInstallments(d, 'b', 4, '2026-12-25');
+    expect(more.loans[0].paidInstallments).toBe(4);
+    expect(loanHistory(more.loans[0]).done[0]).toMatchObject({ n: 4, date: '2026-04-15' });
+    expect(balance(more, 'efectivo')).toBe(-100);
+    const none = setInstallments(more, 'b', 0);
+    expect([none.loans[0].paidInstallments, none.loans[0].payments, balance(none, 'efectivo')]).toEqual([0, [], 0]);
+  });
+  it('anula el último abono personal', () => {
+    const l: Loan = { ...bank, kind: 'friend', repaid: 300, payments: [{ id: 'a', date: '2026-03-01', amount: 100, movementId: '' }] };
+    expect(undoRepayment({ ...emptyData(), loans: [l] }, 'b').loans[0]).toMatchObject({ repaid: 200, payments: [] });
   });
 });

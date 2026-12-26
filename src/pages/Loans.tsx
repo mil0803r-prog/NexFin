@@ -1,6 +1,6 @@
 import { Icon } from '../icons';
 import { CSSProperties, useState } from 'react';
-import { Loan, fmtDate, loanHistory, loanInfo, money, round, uid, ymd } from '../finance';
+import { Loan, fmtDate, loanHistory, loanInfo, money, round, setInstallments, undoRepayment, uid, ymd } from '../finance';
 import { addMovement, upsert, useStore } from '../store';
 import { Amount, Bar, Card, Empty, Sheet } from '../ui';
 
@@ -14,12 +14,21 @@ export default function Loans() {
 
   const pay = (l: Loan, amount: number, accountId: string, date: string) => {
     set((s) => {
-      const payments = [...(l.payments ?? []), { id: uid(), date, amount }];
+      const movementId = accountId ? uid() : '';
+      const payments = [...(l.payments ?? []), { id: uid(), date, amount, movementId, ...(l.kind === 'bank' ? { n: l.paidInstallments + 1 } : {}) }];
       const next = l.kind === 'bank' ? { ...l, payments, paidInstallments: l.paidInstallments + 1 } : { ...l, payments, repaid: round(l.repaid + amount) };
       const out = { ...s, loans: upsert(s.loans, next) };
-      return accountId ? addMovement(out, { type: 'expense', amount, categoryId: 'otros', accountId, toId: '', date, note: `Pago préstamo: ${l.lender}` }) : out;
+      return accountId ? { ...out, movements: [{ id: movementId, type: 'expense' as const, amount, categoryId: 'otros', accountId, toId: '', date, note: `Pago préstamo: ${l.lender}` }, ...out.movements] } : out;
     });
     toast('✓ Pago registrado');
+  };
+
+  const toggle = (l: Loan, n: number) => {
+    const paid = n <= l.paidInstallments, target = paid ? n - 1 : n, many = Math.abs(target - l.paidInstallments);
+    if (paid && !confirm(many > 1 ? `¿Quitar el pago de las cuotas ${n} a ${l.paidInstallments}?` : `¿Quitar el pago de la cuota ${n}?`)) return;
+    if (!paid && many > 1 && !confirm(`¿Marcar pagadas las cuotas ${l.paidInstallments + 1} a ${n}?`)) return;
+    set((s) => setInstallments(s, l.id, target));
+    toast(paid ? 'Pago quitado' : '✓ Marcada como pagada');
   };
 
   const shown = d.loans.filter((l) => tab === 'all' || l.kind === tab);
@@ -62,12 +71,15 @@ export default function Loans() {
             {next && <p className="muted">Próxima cuota: {fmtDate(next.date)} {next.date < ymd() && <b className="down">(vencida)</b>}</p>}
             <details><summary>Historial de pagos ({history.done.length})</summary>
               <ul className="plain">
-                {history.done.map((p) => <li key={p.id}><div><b>{fmtDate(p.date)}</b><small>Pago registrado</small></div><strong>{money(p.amount)}</strong></li>)}
+                {history.done.map((p) => <li key={p.id}><div><b>{fmtDate(p.date)}</b><small>{p.n ? `Cuota ${p.n}` : 'Abono'}</small></div><strong>{money(p.amount)}</strong></li>)}
                 {history.earlier > 0 && <li><div><b>Antes de anotarlo</b><small>Sin fecha registrada</small></div><strong>{money(history.earlier)}</strong></li>}
                 <li><div><b>Monto prestado</b><small>{l.kind === 'bank' ? 'Primer pago: ' : 'Recibido el '}{fmtDate(l.start)}</small></div><strong>{money(l.principal)}</strong></li>
               </ul>
+              {l.kind === 'friend' && history.done.length > 0 && <button className="ghost" onClick={() => confirm('¿Anular el último abono?') && set((s) => undoRepayment(s, l.id))}>Anular último abono</button>}
             </details>
-            {i.schedule.length > 0 && <details><summary>Cronograma</summary><ul className="plain">{i.schedule.map((c) => <li key={c.n}><div><b>Cuota {c.n}</b><small>{fmtDate(c.date)} · interés {money(c.interest)}</small></div><strong>{money(c.amount)}</strong><span className={c.paid ? 'up' : 'muted'}>{c.paid ? 'Pagada' : 'Pendiente'}</span></li>)}</ul></details>}
+            {i.schedule.length > 0 && <details><summary>Cuotas (toca para marcar o quitar)</summary>
+              <label>Fecha del primer pago<input type="date" value={l.start} onChange={(e) => e.target.value && set((s) => ({ ...s, loans: upsert(s.loans, { ...l, start: e.target.value }) }))} /></label>
+              <ul className="plain">{i.schedule.map((c) => <li key={c.n}><button type="button" className="cuota" aria-pressed={c.paid} onClick={() => toggle(l, c.n)}><i>{c.paid && <Icon name="check" size={16} />}</i><span><b>Cuota {c.n}</b><small>{fmtDate(c.date)} · interés {money(c.interest)}</small></span><strong>{money(c.amount)}</strong></button></li>)}</ul></details>}
             <div className="swatches" role="radiogroup" aria-label={`Color de ${l.lender}`}>
               {COLORS.map(([value, name]) => <button key={value} type="button" role="radio" aria-checked={color === value} aria-label={name} style={{ background: value }} onClick={() => set((s) => ({ ...s, loans: upsert(s.loans, { ...l, color: value }) }))} />)}
             </div>
@@ -84,7 +96,7 @@ export default function Loans() {
       {sheet?.kind === 'bank' && (
         <Sheet title="Préstamo de banco" onClose={() => setSheet(undefined)}
           fields={[
-            { name: 'lender', label: 'Banco o entidad', type: 'select', options: ['BCP', 'BBVA', 'Interbank', 'Scotiabank', 'Banco de la Nación', 'Mibanco', 'Caja Cusco', 'Caja Huancayo', 'Crédito Los Andes', 'Banco Falabella', 'Banco Ripley', 'BanBif', 'Yape Créditos', 'Otra entidad'].map((b) => [b, b]) },
+            { name: 'lender', label: 'Banco o entidad', type: 'select', options: ['Caja Cusco', 'Los Andes', 'Yape', 'BCP', 'BBVA', 'Interbank', 'Scotiabank', 'Banco de la Nación', 'Mibanco', 'Caja Huancayo', 'Banco Falabella', 'Banco Ripley', 'BanBif', 'Otra entidad'].map((b) => [b, b]) },
             { name: 'note', label: 'Referencia / nombre (opcional)', optional: true },
             { name: 'principal', label: 'Monto prestado (S/)', type: 'number' },
             { name: 'months', label: 'Plazo en meses', type: 'number', value: 12 },
@@ -104,7 +116,7 @@ export default function Loans() {
           fields={[
             ...(sheet.loan.kind === 'friend' ? [{ name: 'amount', label: 'Monto (S/)', type: 'number' as const, value: loanInfo(sheet.loan).pending }] : []),
             { name: 'accountId', label: 'Pagar desde', type: 'select', options: accounts },
-            { name: 'date', label: 'Fecha del pago', type: 'date', value: ymd() },
+            { name: 'date', label: 'Fecha del pago', type: 'date', value: [loanInfo(sheet.loan).schedule.find((c) => !c.paid)?.date ?? ymd(), ymd()].sort()[0] },
           ]}
           onSave={(v) => { const l = sheet.loan!; const amount = l.kind === 'bank' ? l.fee : Math.min(Number(v.amount), loanInfo(l).pending); if (amount > 0) pay(l, amount, v.accountId, v.date); }} />
       )}
