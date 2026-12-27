@@ -5,6 +5,7 @@ import { Amount, Bar, Card, Columns, Empty, Line, Sheet } from '../ui';
 import { Icon, IconName, iconFor } from '../icons';
 import { MovementList, MovementSheet } from './Movements';
 import { listen } from '../LiaChat';
+import { Reminders } from '../FixedCalendar';
 
 export default function Home() {
   const { d, set, toast } = useStore();
@@ -69,6 +70,7 @@ export default function Home() {
             <a href="#prestamos">Deudas<b><Amount value={debt(d)} /></b></a>
           </div>
         </section>
+        <Reminders />
         <div className="actions">{actions.map(([icon, label, run]) => <button key={label} onClick={run}><span><Icon name={icon} size={22} /></span>{label}</button>)}</div>
         <form className="smart" onSubmit={submit}>
           <input aria-label="Anotar" placeholder="Escribe: gasté 15 en taxi" value={text} onChange={(e) => setText(e.target.value)} />

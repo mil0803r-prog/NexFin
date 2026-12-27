@@ -101,7 +101,7 @@ export function Donut({ items }: { items: { label: string; value: number }[] }) 
 }
 
 export interface Field {
-  name: string; label: string; type?: 'text' | 'number' | 'date' | 'select' | 'password' | 'segment' | 'amount';
+  name: string; label: string; type?: 'text' | 'number' | 'date' | 'select' | 'password' | 'time' | 'segment' | 'amount';
   options?: [string, string][]; value?: string | number; optional?: boolean; half?: boolean;
   when?: (v: Record<string, string>) => boolean;
 }
