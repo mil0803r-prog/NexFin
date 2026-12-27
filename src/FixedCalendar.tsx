@@ -76,7 +76,7 @@ export function FixedExpenses() {
       </label>
       <div className="fixed-actions">
         <button className={f.paidMonth === thisMonth ? '' : 'ghost'} onClick={() => toggle(f)}>{f.paidMonth === thisMonth ? '✓ Pagado' : 'Por pagar'}</button>
-        {(f.remind ?? 1) >= 0 && <a className="outline" href={calendarLink(f, today)} target="_blank" rel="noreferrer"><Icon name="calendar" size={18} />Google Calendar</a>}
+        {(f.remind ?? 1) >= 0 && <a className="outline" href={calendarLink(f, today)} target="_blank" rel="noreferrer"><Icon name="calendar" size={18} />Calendar</a>}
         <button className="icon" aria-label={`Editar ${f.name}`} onClick={() => setSheet({ fixed: f })}><Icon name="edit" /></button>
         <button className="icon" aria-label={`Eliminar ${f.name}`} onClick={() => confirm(`¿Eliminar "${f.name}"?`) && set((s) => ({ ...s, fixed: s.fixed.filter((x) => x.id !== f.id) }))}><Icon name="trash" /></button>
       </div>
@@ -91,7 +91,7 @@ export function FixedExpenses() {
         {permission === 'denied' && <p className="muted">Las notificaciones están bloqueadas en tu navegador.</p>}
         {!sorted.length && <Empty icon="calendar" title="Sin gastos fijos">Alquiler, luz, internet, suscripciones…</Empty>}
         <ul className="fixed-list">{sorted.map(row)}</ul>
-        {sorted.length > 0 && <p className="muted">Para que te avise con la app cerrada, toca Google Calendar y guarda el evento.</p>}
+        {sorted.length > 0 && <p className="muted">Para que te avise con la app cerrada, toca Calendar y guarda el evento en Google.</p>}
       </Card>
       {sheet && <Sheet title={g ? 'Editar gasto fijo' : 'Gasto fijo'} onClose={() => setSheet(undefined)}
         fields={[
