@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSwipeDrawer } from './drawer';
+import { play } from './sound';
 import { Data } from './finance';
 import { Account, Ctx } from './store';
 import { Icon, IconName } from './icons';
@@ -32,6 +33,11 @@ export default function App({ d, set, msg, toast, account }: Props) {
   useSwipeDrawer(side, menu, setMenu);
   useEffect(() => { const on = () => { setPage(fromHash()); setMenu(false); scrollTo(0, 0); }; addEventListener('hashchange', on); return () => removeEventListener('hashchange', on); }, []);
 
+  useEffect(() => {
+    const on = (e: MessageEvent) => { if (e.data?.type === 'aviso') play(e.data.sound); };
+    navigator.serviceWorker?.addEventListener('message', on);
+    return () => navigator.serviceWorker?.removeEventListener('message', on);
+  }, []);
   const [, title, View] = PAGES[page];
   const link = (key: Page) => (
     <a key={key} href={`#${key}`} aria-current={page === key ? 'page' : undefined} onClick={() => setMenu(false)}><Icon name={PAGES[key][0]} />{PAGES[key][1]}</a>

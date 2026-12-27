@@ -1,6 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3';
-import { allowedEndpoint, clock, notices, Notice, settings } from './core.ts';
+import { alertStyle, allowedEndpoint, clock, notices, Notice, settings } from './core.ts';
 
 // La clave de servicio la pone Supabase dentro de la función; nunca está en el repositorio.
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
@@ -74,8 +74,9 @@ Deno.serve(async (req) => {
       if (!data.user) return json({ error: 'Vuelve a entrar.' }, 401);
       const { data: subs, error } = await db.from('push_subscriptions').select('endpoint,user_id,p256dh,auth').eq('user_id', data.user.id).limit(10);
       if (error) throw error;
+      const { data: row } = await db.from('user_data').select('data').eq('user_id', data.user.id).maybeSingle();
       let sent = 0;
-      for (const sub of subs) if (await send(sub, { key: 'prueba', title: 'NexFin', body: '✓ Las notificaciones funcionan', url: './#inicio', vibrate: true })) sent++;
+      for (const sub of subs) if (await send(sub, { key: 'prueba', title: 'NexFin', body: '✓ Las notificaciones funcionan', url: './#inicio', ...alertStyle(settings(row?.data)) })) sent++;
       return json({ sent, devices: subs.length });
     }
     return json({ error: 'No existe.' }, 404);
