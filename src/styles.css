@@ -36,7 +36,7 @@ main{display:flex;flex-direction:column;gap:16px;animation:in .3s ease}
 .hero .bar{background:#ffffff40}.hero .bar i{background:#fff}
 .big{font-size:clamp(28px,8.500vw,40px);font-weight:800!important;letter-spacing:-.03em;line-height:1.15;overflow-wrap:anywhere}.big small{display:inline;font-size:14px;letter-spacing:0}
 .card .big{font-size:clamp(24px,6vw,30px)}
-.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpis a:first-child{grid-column:1/-1}
 .kpis a{color:#ffffffd9;font-size:11px;font-weight:600;background:#ffffff1f;border-radius:14px;padding:10px}.kpis b{display:block;color:#fff;font-size:clamp(12px,3.600vw,16px);overflow-wrap:anywhere}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tiles.two{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles.four{grid-template-columns:repeat(2,minmax(0,1fr))}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;min-width:0}.tile b{display:block;font-size:clamp(13px,3.800vw,18px);font-weight:800;overflow-wrap:anywhere}.tile.tint{background:var(--tint);border-color:#fde0c8}

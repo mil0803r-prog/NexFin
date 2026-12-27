@@ -56,6 +56,8 @@ export default function Home() {
           <Line height={64} points={trend} />
           <div className="kpis">
             <a href="#cuentas">Disponible<b><Amount value={cash(d)} /></b></a>
+            <a href="#movimientos">Ingresos del mes<b><Amount value={income} /></b></a>
+            <a href="#movimientos">Gastos del mes<b><Amount value={expense} /></b></a>
             <a href="#inversiones">Invertido<b><Amount value={portfolio(d).value} /></b></a>
             <a href="#prestamos">Deudas<b><Amount value={debt(d)} /></b></a>
           </div>
