@@ -11,7 +11,6 @@ import Loans from './pages/Loans';
 import { Budget, Goals } from './pages/Plan';
 import { Calendar, Stats } from './pages/Insights';
 import Lia from './LiaChat';
-import { ReminderNotices } from './FixedCalendar';
 import Settings from './pages/Settings';
 
 const PAGES = {
@@ -63,7 +62,6 @@ export default function App({ d, set, msg, toast, account }: Props) {
       </div>
       {menu && <div className="veil" onClick={() => setMenu(false)} />}
       <Lia />
-      <ReminderNotices />
       {adding && <MovementSheet onClose={() => setAdding(false)} />}
       {msg && <div className="toast" role="status">{msg}</div>}
     </Ctx.Provider>

@@ -281,3 +281,6 @@ body:has(.welcome),body:has(.gate){padding:0}
 .fixed-actions>button:not(.icon){padding-left:12px;padding-right:12px}
 
 .fixed-date{margin:0}
+.notify{display:flex;flex-direction:column;gap:10px}.notify .check{display:flex;align-items:center;gap:10px;margin:0;color:var(--text)}
+.notify .check input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--brand)}
+.notify .check{flex-direction:row;justify-content:flex-start;text-align:left}

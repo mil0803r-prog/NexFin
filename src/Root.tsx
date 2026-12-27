@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import App from './App';
 import { remoteFor, Session, signIn, supabase } from './cloud';
 import { Data, emptyData } from './finance';
+import { disablePush } from './push';
 import { KEY, load, save } from './store';
 import { Cache, sync } from './sync';
 import Welcome from './Welcome';
@@ -117,6 +118,8 @@ function Cloud({ session }: { session: Session }) {
     if (c?.dirty && !confirm('Hay cambios sin subir. Se quedan en este dispositivo hasta que vuelvas a entrar. ¿Cerrar sesión?')) return;
     // Si todo está subido, no se deja copia en un equipo que quizá sea compartido.
     if (c && !c.dirty) { localStorage.removeItem(key); localStorage.removeItem(metaKey(key)); }
+    // Este equipo deja de recibir los avisos de esta cuenta.
+    await disablePush().catch(() => {});
     await supabase!.auth.signOut({ scope: 'local' });
   }, [run, key]);
 

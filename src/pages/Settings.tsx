@@ -3,6 +3,7 @@ import { ReactNode, useState } from 'react';
 import ImportData from '../ImportData';
 import ApiAccess from '../ApiAccess';
 import AiSettings from '../AiSettings';
+import NotifySettings from '../NotifySettings';
 import { forgetAi } from '../openai';
 import { emptyData, toCSV, uid, ymd } from '../finance';
 import { download, useStore } from '../store';
@@ -39,6 +40,9 @@ export default function Settings() {
         )}
       </Group>
       <Group title="Preferencias">
+        {account && <Section icon="calendar" title="Notificaciones" sub="Avisos en tu celular">
+          <NotifySettings />
+        </Section>}
         <Section icon="tag" title="Categorías" sub={`${d.categories.length} categorías`}>
           <div className="row wrap">{d.categories.map((c) => (
             <button key={c.id} className="ghost" onClick={() => {

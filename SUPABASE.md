@@ -17,3 +17,6 @@ Proyecto **NexFin** (`gitospxafaicygwxasxv`). La tabla y la seguridad por fila y
 4. **Login encendido** — `LOGIN_ACTIVE` en `src/config.ts`.
 
 Nunca subas al repositorio la clave `service_role` / `sb_secret_…` ni el *Client Secret* de Google.
+
+## Notificaciones al celular
+Ejecuta `supabase/migrations/avisos.sql` una vez (cambia la dirección del proyecto si usas otro) y despliega la función `supabase/functions/avisos` sin verificación de JWT. Las claves de envío se crean solas y quedan en la base de datos.

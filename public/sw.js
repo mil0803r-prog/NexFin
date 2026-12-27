@@ -12,8 +12,16 @@ self.addEventListener('fetch', (e) => {
       .catch(() => caches.match(req).then((r) => r || caches.match('./'))),
   );
 });
-// Al tocar un recordatorio se abre el presupuesto.
+// Aviso enviado por el servidor: llega aunque la app esté cerrada.
+self.addEventListener('push', (e) => {
+  let n = {};
+  try { n = e.data.json(); } catch { /* sin datos */ }
+  e.waitUntil(self.registration.showNotification(n.title || 'NexFin', {
+    body: n.body || '', icon: './logo.svg', tag: n.key, renotify: !!n.key, data: { url: n.url }, vibrate: n.vibrate === false ? [] : [200, 100, 200],
+  }));
+});
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  e.waitUntil(self.clients.matchAll({ type: 'window' }).then(([open]) => (open ? open.focus() : self.clients.openWindow('./#presupuesto'))));
+  const url = new URL(e.notification.data?.url || './', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then(([open]) => (open ? open.navigate(url).then((c) => c.focus()) : self.clients.openWindow(url))));
 });

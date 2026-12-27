@@ -26,6 +26,8 @@ export interface Data {
   aiSpend?: Record<string, number>; aiUses?: AiUse[];
   version: 1; name: string; usdRate: number; historyStart: string; weeklyIncome: number; geminiKey: string;
   accounts: Account[]; categories: Category[]; movements: Movement[]; goals: Goal[]; loans: Loan[];
+  /** Preferencias de notificaciones (ver supabase/functions/avisos). */
+  notify?: import('../supabase/functions/avisos/core').Notify;
   fixed: Fixed[]; planned: Planned[]; quick: Quick[]; investments: Investment[];
 }
 

@@ -14,25 +14,6 @@ export function useNow(every = 30000) {
   return now;
 }
 
-/** Notificaciones del teléfono mientras la app está abierta o en segundo plano. */
-export function ReminderNotices() {
-  const { d } = useStore();
-  const now = useNow();
-  useEffect(() => {
-    if (!('Notification' in window) || Notification.permission !== 'granted') return;
-    const today = ymd(now), time = now.toTimeString().slice(0, 5);
-    for (const { f, days } of dueReminders(d, today)) {
-      const key = `nexfin_aviso_${f.id}`;
-      if (time < (f.time || '09:00') || localStorage.getItem(key) === today) continue;
-      localStorage.setItem(key, today);
-      const title = `${f.name}: ${money(f.amount)} ${whenText(days)}`;
-      const options = { body: f.message || 'Recordatorio de gasto fijo', icon: '/logo.svg', tag: f.id };
-      navigator.serviceWorker?.getRegistration().then((r) => (r ? r.showNotification(title, options) : void new Notification(title, options))).catch(() => {});
-    }
-  }, [d, now]);
-  return null;
-}
-
 export function Reminders() {
   const { d } = useStore();
   const list = dueReminders(d, ymd(useNow()));
@@ -50,8 +31,6 @@ export function FixedExpenses() {
   const { d, set, toast } = useStore();
   const now = useNow(), today = ymd(now), thisMonth = today.slice(0, 7);
   const [sheet, setSheet] = useState<{ fixed?: Fixed }>();
-  const [permission, setPermission] = useState(() => ('Notification' in window ? Notification.permission : 'unsupported'));
-
   const sorted = [...d.fixed].sort((a, b) => a.day - b.day);
 
   const toggle = (f: Fixed) => {
@@ -63,8 +42,6 @@ export function FixedExpenses() {
     });
     toast(paid ? '✓ Marcado como pagado y registrado' : 'Marcado como pendiente');
   };
-  const ask = () => Notification.requestPermission().then(setPermission);
-
   const row = (f: Fixed) => (
     <li key={f.id} className="fixed-row" style={{ '--c': f.color || COLORS[0][0] } as CSSProperties}>
       <div className="fixed-top">
@@ -87,11 +64,9 @@ export function FixedExpenses() {
   return (
     <>
       <Card title="Gastos fijos y recordatorios" action={<button onClick={() => setSheet({})}>+ Fijo</button>}>
-        {permission === 'default' && <button className="ghost" onClick={ask}>Activar notificaciones</button>}
-        {permission === 'denied' && <p className="muted">Las notificaciones están bloqueadas en tu navegador.</p>}
         {!sorted.length && <Empty icon="calendar" title="Sin gastos fijos">Alquiler, luz, internet, suscripciones…</Empty>}
         <ul className="fixed-list">{sorted.map(row)}</ul>
-        {sorted.length > 0 && <p className="muted">Para que te avise con la app cerrada, toca Calendar y guarda el evento en Google.</p>}
+        {sorted.length > 0 && <p className="muted">Para recibir estos avisos en el celular, actívalos en <a href="#ajustes">Ajustes → Notificaciones</a>.</p>}
       </Card>
       {sheet && <Sheet title={g ? 'Editar gasto fijo' : 'Gasto fijo'} onClose={() => setSheet(undefined)}
         fields={[
