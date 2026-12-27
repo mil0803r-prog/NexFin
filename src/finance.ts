@@ -12,7 +12,9 @@ export interface Loan { id: string; kind: 'bank' | 'friend'; lender: string; pri
 export interface LoanPayment { id: string; date: string; amount: number; n?: number; movementId?: string }
 export interface Fixed { id: string; name: string; amount: number; day: number; paidMonth: string;
   /** Días antes del aviso (-1 = sin recordatorio), hora HH:MM, mensaje y color. */
-  remind?: number; time?: string; message?: string; color?: string }
+  remind?: number; time?: string; message?: string; color?: string;
+  /** Primera fecha de pago elegida en el calendario. */
+  start?: string }
 export interface Planned { id: string; name: string; amount: number; categoryId: string }
 export interface Quick { id: string; label: string; amount: number; icon: string; categoryId: string }
 export type AssetType = 'Acción' | 'ETF' | 'Cripto' | 'Fondo mutuo' | 'Depósito a plazo' | 'Inmueble' | 'Negocio' | 'Otro';

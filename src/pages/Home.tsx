@@ -6,6 +6,7 @@ import { Icon, IconName, iconFor } from '../icons';
 import { MovementList, MovementSheet } from './Movements';
 import { listen } from '../LiaChat';
 import { Reminders } from '../FixedCalendar';
+import { nextDue } from '../fixed';
 
 export default function Home() {
   const { d, set, toast } = useStore();
@@ -33,7 +34,7 @@ export default function Home() {
   });
   const upcoming = [
     ...d.loans.flatMap((l) => loanInfo(l).schedule.filter((c) => !c.paid).slice(0, 1).map((c) => ({ name: `Cuota ${l.lender}`, date: c.date, amount: c.amount }))),
-    ...d.fixed.map((f) => ({ name: f.name, date: addMonths(`${month}-${String(f.day).padStart(2, '0')}`, f.paidMonth === month ? 1 : 0), amount: f.amount })),
+    ...d.fixed.map((f) => ({ name: f.name, date: nextDue(f, today), amount: f.amount })),
   ].sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4);
 
   const record = (type: 'income' | 'expense', amount: number, categoryId: string, note: string) => {

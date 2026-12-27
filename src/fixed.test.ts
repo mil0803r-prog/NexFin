@@ -7,6 +7,7 @@ const rent: Fixed = { id: 'a', name: 'Alquiler', amount: 500, day: 1, paidMonth:
 describe('gastos fijos', () => {
   it('ajusta el día a meses cortos', () => expect(dueDate({ ...rent, day: 31 }, '2027-02')).toBe('2027-02-28'));
   it('si ya se pagó, toca el mes siguiente', () => expect(nextDue(rent, '2026-12-27')).toBe('2027-01-01'));
+  it('respeta la primera fecha elegida', () => expect(nextDue({ ...rent, paidMonth: '', day: 10, start: '2027-03-10' }, '2026-12-27')).toBe('2027-03-10'));
   it('avisa según los días elegidos', () => {
     const d = { ...emptyData(), fixed: [rent] };
     expect(dueReminders(d, '2026-12-28')).toHaveLength(0);

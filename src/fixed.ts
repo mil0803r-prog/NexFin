@@ -10,8 +10,8 @@ const between = (a: string, b: string) => Math.round((Date.parse(`${b}T12:00`) -
 
 /** Próximo pago sin hacer: el de este mes o, si ya se pagó, el del siguiente. */
 export function nextDue(f: Fixed, today = ymd()) {
-  const month = today.slice(0, 7);
-  return dueDate(f, f.paidMonth >= month ? nextMonth(month) : month);
+  const month = today.slice(0, 7), due = f.paidMonth >= month ? nextMonth(month) : month, start = f.start?.slice(0, 7) ?? '';
+  return dueDate(f, start > due ? start : due);
 }
 
 /** Recordatorios que ya toca mostrar (incluye los vencidos sin pagar). */
