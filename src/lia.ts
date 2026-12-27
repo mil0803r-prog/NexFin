@@ -15,7 +15,7 @@ const GUIDE: [RegExp, string][] = [
   [/transfer|mover dinero/, 'Transferencia: en Inicio toca «Transferir» y eliges cuenta de origen y destino.'],
   [/prestamo|deuda|cuota/, 'Préstamos: agregas uno de banco (cuota y plazo) o personal (con o sin interés). El panel muestra pagado, falta e intereses, y cada préstamo tiene su historial. "Pagar cuota" o "Abonar" lo descuenta de la cuenta que elijas. En "Cronograma de cuotas" tocas una para marcarla pagada o quitar el pago; en personales puedes anular el último abono.'],
   [/inver|accion|cripto|deposito|dividendo|simulador/, 'Inversiones: "+ Nueva inversión"; luego Comprar, Vender, Dividendo o Precio (en depósitos: Depositar y Retirar). Las cripto pueden actualizar precio solas y hay un simulador de interés compuesto.'],
-  [/presupuesto|fijo|recurrente|semanal/, 'Presupuesto: pones tu ingreso semanal, límites semanales y gastos fijos, cada uno con su fecha elegida en un calendario. Para que los avisos lleguen al celular con la app cerrada: Ajustes → Notificaciones → Activar en este celular. Cada fijo tiene recordatorio (días antes, hora, mensaje, color), se marca "Pagado" cada mes y se puede guardar en Google Calendar para que avise con la app cerrada.'],
+  [/presupuesto|fijo|recurrente|semanal/, 'Presupuesto: pones tu ingreso semanal, gastos variables de la semana (tocas una categoría y pones el monto) y gastos fijos, cada uno con su fecha elegida en un calendario. Para que los avisos lleguen al celular con la app cerrada: Ajustes → Notificaciones → Activar en este celular. Cada fijo tiene recordatorio (días antes, hora, mensaje, color), se marca "Pagado" cada mes y se puede guardar en Google Calendar para que avise con la app cerrada.'],
   [/\bmeta/, 'Metas: "+ Nueva meta", y con "Aportar" sumas lo que vas ahorrando.'],
   [/cuenta|saldo|yape/, 'Cuentas: "+ Nueva cuenta" con su saldo actual; "Editar" para corregirlo.'],
   [/calendario|vencimiento/, 'Calendario: muestra movimientos y pagos por día; tocas un día para registrar.'],
@@ -49,7 +49,7 @@ export function context(d: Data, today = ymd()) {
     `PRÉSTAMOS\n${list(d.loans, loanLine, 'ninguno')}`,
     `INVERSIONES\n${list(d.investments, investmentLine(d), 'ninguna')}`,
     `METAS\n${list(d.goals, goalLine, 'ninguna')}`,
-    `PRESUPUESTO SEMANAL: ingreso ${money(d.weeklyIncome)}, libre ${money(weeklyFree(d))}\nFijos:\n${list(d.fixed, (f) => `${f.name} ${money(f.amount)} día ${f.day}${f.paidMonth === today.slice(0, 7) ? ' (pagado)' : ''}`, 'ninguno')}\nLímites:\n${list(d.planned, (p) => `${p.name} ${money(p.amount)}`, 'ninguno')}`,
+    `PRESUPUESTO SEMANAL: ingreso ${money(d.weeklyIncome)}, para variables ${money(d.weeklyVariable ?? 0)}, libre ${money(weeklyFree(d))}\nFijos:\n${list(d.fixed, (f) => `${f.name} ${money(f.amount)} día ${f.day}${f.paidMonth === today.slice(0, 7) ? ' (pagado)' : ''}`, 'ninguno')}\nLímites:\n${list(d.planned, (p) => `${p.name} ${money(p.amount)}`, 'ninguno')}`,
     `MOVIMIENTOS (${recent.length} de ${d.movements.length}, los más recientes)\n${recent.map((m) => `${m.date} ${m.type} ${m.amount} ${name('categories', m.categoryId)} ${name('accounts', m.accountId)} ${m.note.slice(0, 80)}`).join('\n')}`,
   ].join('\n\n');
 }

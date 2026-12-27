@@ -28,6 +28,8 @@ export interface Data {
   accounts: Account[]; categories: Category[]; movements: Movement[]; goals: Goal[]; loans: Loan[];
   /** Preferencias de notificaciones (ver supabase/functions/avisos). */
   notify?: import('../supabase/functions/avisos/core').Notify;
+  /** Lo que se tiene cada semana para gastos variables. */
+  weeklyVariable?: number;
   fixed: Fixed[]; planned: Planned[]; quick: Quick[]; investments: Investment[];
 }
 

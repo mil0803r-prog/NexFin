@@ -284,3 +284,14 @@ body:has(.welcome),body:has(.gate){padding:0}
 .notify{display:flex;flex-direction:column;gap:10px}.notify .check{display:flex;align-items:center;gap:10px;margin:0;color:var(--text)}
 .notify .check input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--brand)}
 .notify .check{flex-direction:row;justify-content:flex-start;text-align:left}
+/* Gastos variables de la semana. */
+.week-form{display:flex;align-items:flex-end;gap:8px}.week-form label{flex:1;margin:0;min-width:0}
+.week-total{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.week-total small{display:block;color:var(--muted)}
+.week-total b,.week-total .link{font-size:clamp(14px,4vw,18px);font-weight:800;white-space:nowrap}.week-total .link{display:flex;align-items:center;gap:4px;min-height:0;padding:0;background:none}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.cat-grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:72px;padding:8px 4px;background:var(--card);color:var(--text);border:1px solid var(--line);font-size:12px;line-height:1.2}
+.cat-grid button b{color:var(--ink);font-size:12px}.cat-grid button.has{background:var(--tint);border-color:var(--brand)}
+.cat-grid button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}.cat-grid button[aria-pressed=true] b{color:#fff}
+.week-pick{display:flex;flex-direction:column;gap:8px;border:1px solid var(--brand);border-radius:16px;padding:12px}.week-pick label{margin:0}
+.week-list{display:flex;flex-direction:column;gap:10px}
+.week-list button.meter{display:block;width:100%;background:none;color:var(--text);text-align:left;padding:4px 0;min-height:0}

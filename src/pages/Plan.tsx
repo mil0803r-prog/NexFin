@@ -3,14 +3,12 @@ import { useState } from 'react';
 import { Goal, fmtDate, money, round, uid, ymd } from '../finance';
 import { upsert, useStore } from '../store';
 import { FixedExpenses } from '../FixedCalendar';
+import WeeklyPlan from '../WeeklyPlan';
 import { Bar, Card, Donut, Empty, Ring, Sheet } from '../ui';
 
 export function Budget() {
   const { d, set } = useStore();
-  const [sheet, setSheet] = useState<'planned' | 'income'>();
-  const month = ymd().slice(0, 7);
-  const monday = ymd(new Date(Date.now() - ((new Date().getDay() + 6) % 7) * 86400000));
-  const spent = (cat: string) => round(d.movements.filter((m) => m.type === 'expense' && m.categoryId === cat && m.date >= monday).reduce((s, m) => s + m.amount, 0));
+  const [sheet, setSheet] = useState<'income'>();
   const fixed = round(d.fixed.reduce((s, f) => s + f.amount, 0) / 4.33), planned = round(d.planned.reduce((s, p) => s + p.amount, 0));
   const free = round(d.weeklyIncome - fixed - planned);
 
@@ -22,20 +20,9 @@ export function Budget() {
         <Donut items={[{ label: 'Fijos (por semana)', value: fixed }, { label: 'Variables', value: planned }, { label: 'Libre', value: Math.max(0, free) }].filter((x) => x.value > 0)} />
       </Card>
       <FixedExpenses />
-      <Card title="Gastos variables planificados" action={<button onClick={() => setSheet('planned')}>+ Variable</button>}>
-        {!d.planned.length && <Empty icon="pie" title="Sin límites semanales">Define cuánto quieres gastar por semana en cada cosa.</Empty>}
-        {d.planned.map((p) => (
-          <div key={p.id} className="meter">
-            <div><b>{p.name}</b><span>{money(spent(p.categoryId))} / {money(p.amount)}</span>
-              <button className="icon" aria-label="Eliminar" onClick={() => set((s) => ({ ...s, planned: s.planned.filter((x) => x.id !== p.id) }))}><Icon name="trash" /></button></div>
-            <Bar value={(spent(p.categoryId) / p.amount) * 100} over={spent(p.categoryId) > p.amount} />
-          </div>
-        ))}
-      </Card>
+      <WeeklyPlan />
       </div>
       {sheet === 'income' && <Sheet title="Ingreso presupuestado por semana" onClose={() => setSheet(undefined)} fields={[{ name: 'v', label: 'S/', type: 'number', value: d.weeklyIncome }]} onSave={(v) => set((s) => ({ ...s, weeklyIncome: Number(v.v) }))} />}
-      {sheet === 'planned' && <Sheet title="Gasto variable semanal" onClose={() => setSheet(undefined)} fields={[{ name: 'name', label: 'Concepto' }, { name: 'amount', label: 'Límite semanal (S/)', type: 'number' }, { name: 'categoryId', label: 'Categoría', type: 'select', options: d.categories.map((c) => [c.id, c.name]) }]}
-        onSave={(v) => set((s) => ({ ...s, planned: [...s.planned, { id: uid(), name: v.name, amount: Number(v.amount), categoryId: v.categoryId }] }))} />}
     </>
   );
 }
