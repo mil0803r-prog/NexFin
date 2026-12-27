@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { MovType, addMonths, balance, cash, debt, inMonth, loanInfo, money, netWorth, parseEntry, portfolio, sumType, uid, ymd } from '../finance';
+import { MovType, Period, addMonths, balance, cash, debt, inMonth, inPeriod, loanInfo, money, netWorth, parseEntry, portfolio, sumType, uid, ymd } from '../finance';
 import { addMovement, upsert, useStore } from '../store';
 import { Amount, Bar, Card, Columns, Empty, Line, Sheet } from '../ui';
 import { Icon, IconName, iconFor } from '../icons';
@@ -12,12 +12,16 @@ export default function Home() {
   const [editQuick, setEditQuick] = useState<number>();
   const [editing, setEditing] = useState(false);
   const [add, setAdd] = useState<MovType>();
+  const [period, setPeriod] = useState<Period>('month');
   const today = ymd(), month = today.slice(0, 7);
   const monthly = inMonth(d, month), income = sumType(monthly, 'income'), expense = sumType(monthly, 'expense');
 
+  const range = inPeriod(d, period, today), of = period === 'day' ? 'de hoy' : period === 'week' ? 'de la semana' : 'del mes';
+  const periods = [['day', 'Día'], ['week', 'Semana'], ['month', 'Mes']] as const;
+
   const trend: number[] = [];
   let running = cash(d);
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < (period === 'month' ? 30 : 7); i++) {
     const day = ymd(new Date(Date.now() - i * 86400000));
     trend.unshift(running);
     for (const m of d.movements) if (m.date === day && m.type !== 'transfer') running -= m.type === 'income' || m.type === 'divest' ? m.amount : -m.amount;
@@ -50,14 +54,17 @@ export default function Home() {
   return (
     <div className="split">
       <div className="col">
+        <div className="segment" role="radiogroup" aria-label="Periodo">
+          {periods.map(([key, label]) => <button key={key} type="button" role="radio" aria-checked={period === key} onClick={() => setPeriod(key)}>{label}</button>)}
+        </div>
         <section className="hero">
           <small>Patrimonio neto</small>
           <p className="big"><Amount value={netWorth(d)} /></p>
           <Line height={64} points={trend} />
           <div className="kpis">
             <a href="#cuentas">Disponible<b><Amount value={cash(d)} /></b></a>
-            <a href="#movimientos">Ingresos del mes<b><Amount value={income} /></b></a>
-            <a href="#movimientos">Gastos del mes<b><Amount value={expense} /></b></a>
+            <a href="#movimientos">Ingresos {of}<b><Amount value={sumType(range, 'income')} /></b></a>
+            <a href="#movimientos">Gastos {of}<b><Amount value={sumType(range, 'expense')} /></b></a>
             <a href="#inversiones">Invertido<b><Amount value={portfolio(d).value} /></b></a>
             <a href="#prestamos">Deudas<b><Amount value={debt(d)} /></b></a>
           </div>

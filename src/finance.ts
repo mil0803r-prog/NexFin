@@ -167,6 +167,15 @@ export function undoRepayment(d: Data, id: string): Data {
   return { ...d, loans: d.loans.map((x) => (x.id === id ? next : x)), movements: withoutMovements(d, l, [last]) };
 }
 
+export type Period = 'day' | 'week' | 'month';
+/** Movimientos de hoy, de la semana (desde el lunes) o del mes, hasta hoy inclusive. */
+export function inPeriod(d: Data, period: Period, today = ymd()) {
+  const date = new Date(`${today}T12:00`);
+  date.setDate(date.getDate() - ((date.getDay() + 6) % 7));
+  const from = period === 'day' ? today : period === 'week' ? ymd(date) : `${today.slice(0, 7)}-01`;
+  return d.movements.filter((m) => m.date >= from && m.date <= today);
+}
+
 export const debt = (d: Data) => round(d.loans.reduce((s, l) => s + loanInfo(l).pending, 0));
 export const netWorth = (d: Data) => round(cash(d) + portfolio(d).value - debt(d));
 

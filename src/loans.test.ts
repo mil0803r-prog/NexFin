@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Loan, balance, emptyData, loanHistory, loanInfo, setInstallments, undoRepayment } from './finance';
+import { Loan, balance, emptyData, inPeriod, loanHistory, loanInfo, setInstallments, undoRepayment } from './finance';
 
 const bank: Loan = { id: 'b', kind: 'bank', lender: 'BCP', principal: 1000, months: 12, fee: 100, start: '2026-01-15', paidInstallments: 2, repaid: 0, note: '', payments: [{ id: 'p', date: '2026-02-15', amount: 100 }] };
 
@@ -34,5 +34,16 @@ describe('préstamos', () => {
   it('anula el último abono personal', () => {
     const l: Loan = { ...bank, kind: 'friend', repaid: 300, payments: [{ id: 'a', date: '2026-03-01', amount: 100, movementId: '' }] };
     expect(undoRepayment({ ...emptyData(), loans: [l] }, 'b').loans[0]).toMatchObject({ repaid: 200, payments: [] });
+  });
+});
+
+describe('filtro de inicio', () => {
+  it('separa hoy, la semana desde el lunes y el mes', () => {
+    const m = (date: string) => ({ id: date, type: 'expense' as const, amount: 1, categoryId: 'otros', accountId: 'efectivo', toId: '', date, note: '' });
+    const d = { ...emptyData(), movements: ['2026-12-27', '2026-12-21', '2026-12-20', '2026-11-30', '2026-12-28'].map(m) };
+    // 27/12/2026 es domingo: la semana empezó el lunes 21.
+    expect(inPeriod(d, 'day', '2026-12-27')).toHaveLength(1);
+    expect(inPeriod(d, 'week', '2026-12-27')).toHaveLength(2);
+    expect(inPeriod(d, 'month', '2026-12-27')).toHaveLength(3);
   });
 });
